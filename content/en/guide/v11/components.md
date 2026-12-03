@@ -95,7 +95,15 @@ In order to have the clock's time update every second, we need to know when `<Cl
 
 Here's a visual overview of how they relate to each other (originally posted in [a tweet](https://web.archive.org/web/20191118010106/https://twitter.com/dan_abramov/status/981712092611989509) by Dan Abramov):
 
-![Diagram of component lifecycle methods](/guide/components-lifecycle-diagram.png)
+![Diagram of the component lifecycle, showing which methods are called when a component mounts, updates, and unmounts](/guide/components-lifecycle-diagram.png)
+
+In short, the methods are called in the following order:
+
+1. **Mounting:** `constructor()` → `getDerivedStateFromProps()` → `render()` → `componentDidMount()`
+2. **Updating:** `getDerivedStateFromProps()` → `shouldComponentUpdate()` → `render()` → `getSnapshotBeforeUpdate()` → `componentDidUpdate()`
+3. **Unmounting:** `componentWillUnmount()`
+
+If defined, the deprecated methods run as follows: `componentWillMount()` just before the first `render()`, `componentWillReceiveProps()` just before `shouldComponentUpdate()`, and `componentWillUpdate()` just before `render()` on updates. `componentWillMount()` and `componentWillReceiveProps()` are skipped when a component defines `getDerivedStateFromProps()`.
 
 ### Error Boundaries
 

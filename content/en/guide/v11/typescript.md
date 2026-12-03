@@ -82,7 +82,6 @@ like this. This way, your alias will work properly when libraries import React.
   "compilerOptions": {
     ...
     "skipLibCheck": true,
-    "baseUrl": "./",
     "paths": {
       "react": ["./node_modules/preact/compat/"],
       "react/jsx-runtime": ["./node_modules/preact/jsx-runtime"],
@@ -244,9 +243,9 @@ the props that can be used on the native HTML input element. To do this we can d
 ```tsx
 import { InputHTMLAttributes } from 'preact';
 
-interface InputProperties extends InputHTMLAttributes {
+type InputProperties = InputHTMLAttributes & {
 	mySpecialProp: any;
-}
+};
 
 const Input = (props: InputProperties) => <input {...props} />;
 ```
@@ -337,10 +336,7 @@ function App() {
 	return (
 		<AppContext.Provider
 			value={{
-<!-- prettier-ignore-start -->
-	 //    ~~~~~
-	 // 💥 Error: theme not defined
-<!-- prettier-ignore-end -->
+				// 💥 Error: theme not defined
 				lang: 'de',
 				authenticated: true
 			}}
@@ -361,8 +357,8 @@ function App() {
 	return (
 		<AppContext.Provider
 			value={{
-				lang: 'de',
-				...appContextDefault
+				...appContextDefault,
+				lang: 'de'
 			}}
 		>
 			<ComponentThatUsesAppContext />
@@ -375,23 +371,24 @@ Or you work without default values and use bind the generic type variable to bin
 
 ```tsx
 interface AppContextValues {
-  authenticated: boolean;
-  lang: string;
-  theme: string;
+	authenticated: boolean;
+	lang: string;
+	theme: string;
 }
 
 const AppContext = createContext<Partial<AppContextValues>>({});
 
 function App() {
-  return (
-    <AppContext.Provider
-      value={{
-        lang: "de"
-      }}
-    >
-      <ComponentThatUsesAppContext />
-    </AppContext.Provider>
-  );
+	return (
+		<AppContext.Provider
+			value={{
+				lang: 'de'
+			}}
+		>
+			<ComponentThatUsesAppContext />
+		</AppContext.Provider>
+	);
+}
 ```
 
 All values become optional, so you have to do null checks when using them.
@@ -616,13 +613,13 @@ declare module 'preact' {
 export {};
 ```
 
-There are, however, currently 5 special elements (`<a>`, `<area>`, `<img>`, `<input>`, and `<select>`) that you need to handle a bit differently: unlike other elements, these elements have their interfaces prefixed with `Partial...` and so you will need to ensure your interfaces match that pattern:
+There are, however, currently 5 special elements (`<a>`, `<area>`, `<img>`, `<input>`, and `<select>`) that you need to handle a bit differently: unlike other elements, these elements have their interfaces prefixed with `Partial...` and so you will need to ensure your interfaces match that pattern, including their `T` type parameter:
 
 ```ts
 // global.d.ts
 
 declare module 'preact' {
-	interface PartialAnchorHTMLAttributes {
+	interface PartialAnchorHTMLAttributes<T extends EventTarget> {
 		custom?: string | undefined;
 	}
 }

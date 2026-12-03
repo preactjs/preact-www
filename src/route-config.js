@@ -50,8 +50,7 @@ export const docPages = {
 		},
 		debugAndTest: {
 			'/debugging': 'debugging',
-			'/preact-testing-library': 'preactTestingLibrary',
-			'/unit-testing-with-enzyme': 'unitTestingWithEnzyme'
+			'/preact-testing-library': 'preactTestingLibrary'
 		},
 		advanced: {
 			'/api-reference': 'apiReference',

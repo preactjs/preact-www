@@ -664,7 +664,7 @@ jsx('div', { id: 'foo', children: 'Привет!' });
 
 ## preact/test-utils
 
-Коллекция утилит для облегчения тестирования компонентов Preact. Обычно они используются библиотеками для тестирования, такими как [`enzyme`](/guide/v11/unit-testing-with-enzyme) или [`@testing-library/preact`](/guide/v11/preact-testing-library), а не напрямую пользователями.
+Коллекция утилит для облегчения тестирования компонентов Preact. Обычно они используются библиотеками для тестирования, такими как [`enzyme`](/guide/v10/unit-testing-with-enzyme) или [`@testing-library/preact`](/guide/v11/preact-testing-library), а не напрямую пользователями.
 
 ### setupRerender
 

@@ -7,7 +7,7 @@ description: Testing Preact applications made easy with testing-library
 
 The [Preact Testing Library](https://github.com/testing-library/preact-testing-library) is a lightweight wrapper around `preact/test-utils`. It provides a set of query methods for accessing the rendered DOM in a way similar to how a user finds elements on a page. This approach allows you to write tests that do not rely on implementation details. Consequently, this makes tests easier to maintain and more resilient when the component being tested is refactored.
 
-Unlike [Enzyme](/guide/v11/unit-testing-with-enzyme), Preact Testing Library must be called inside a DOM environment.
+Preact Testing Library must be called inside a DOM environment, such as the one provided by [jsdom](https://github.com/jsdom/jsdom).
 
 ---
 
@@ -23,7 +23,56 @@ Install the testing-library Preact adapter via the following command:
 npm install --save-dev @testing-library/preact
 ```
 
-> Note: This library relies on a DOM environment being present. If you're using [Jest](https://github.com/facebook/jest) it's already included and enabled by default. If you're using another test runner like [Mocha](https://github.com/mochajs/mocha) or [Jasmine](https://github.com/jasmine/jasmine) you can add a DOM environment to node by installing [jsdom](https://github.com/jsdom/jsdom).
+> Note: This library relies on a DOM environment being present. Most test runners run in Node by default, so you'll need to enable a DOM environment like [jsdom](https://github.com/jsdom/jsdom), as shown below.
+
+### Setting up Vitest
+
+We recommend [Vitest](https://vitest.dev/), as it supports Preact's ES modules out of the box. Install `vitest`, `jsdom` and [`@testing-library/jest-dom`](https://github.com/testing-library/jest-dom) (for DOM assertions like `toBeInTheDocument()`), then enable the `jsdom` environment in your `vite.config.js`:
+
+```js
+import { defineConfig } from 'vite';
+import preact from '@preact/preset-vite';
+
+export default defineConfig({
+	plugins: [preact()],
+	test: {
+		environment: 'jsdom',
+		globals: true,
+		setupFiles: ['@testing-library/jest-dom/vitest']
+	}
+});
+```
+
+### Setting up Jest
+
+Jest doesn't include a DOM environment by default, so you'll need to install `jest-environment-jsdom` and set `testEnvironment` to `"jsdom"`. Install `@testing-library/jest-dom` as well for DOM assertions like `toBeInTheDocument()`.
+
+Preact 11 is distributed exclusively as ES modules, which Jest can't load without transforming them first. Using [babel-jest](https://github.com/jestjs/jest/tree/main/packages/babel-jest), tell Jest to also transform `.mjs` files and to not skip `preact` in `node_modules`:
+
+```json
+{
+	"testEnvironment": "jsdom",
+	"setupFilesAfterEnv": ["@testing-library/jest-dom"],
+	"transform": {
+		"^.+\\.m?[jt]sx?$": "babel-jest"
+	},
+	"transformIgnorePatterns": ["/node_modules/(?!preact/)"]
+}
+```
+
+Your Babel config will need to convert ES modules to CommonJS (`@babel/preset-env` does this by default) and transform JSX with `@babel/plugin-transform-react-jsx`:
+
+```json
+{
+	"presets": [["@babel/preset-env", { "targets": { "node": "current" } }]],
+	"plugins": [
+		[
+			"@babel/plugin-transform-react-jsx",
+			{ "runtime": "automatic", "importSource": "preact" }
+		]
+	]
+}
+```
 
 ## Usage
 
@@ -46,14 +95,13 @@ export function Counter({ initialCount }) {
 }
 ```
 
-We want to verify that our Counter displays the initial count and that clicking the button will increment it. Using the test runner of your choice, like [Jest](https://github.com/facebook/jest) or [Mocha](https://github.com/mochajs/mocha), we can write these two scenarios down:
+We want to verify that our Counter displays the initial count and that clicking the button will increment it. Using the test runner of your choice, like [Vitest](https://vitest.dev/) or [Jest](https://jestjs.io/), we can write these two scenarios down:
 
 ```jsx
-import { expect } from 'expect';
 import { h } from 'preact';
 import { render, fireEvent, screen, waitFor } from '@testing-library/preact';
 
-import Counter from '../src/Counter';
+import { Counter } from '../src/Counter';
 
 describe('Counter', () => {
 	test('should display initial count', () => {
@@ -67,38 +115,27 @@ describe('Counter', () => {
 		fireEvent.click(screen.getByText('Increment'));
 		await waitFor(() => {
 			// .toBeInTheDocument() is an assertion that comes from jest-dom.
-			// Otherwise you could use .toBeDefined().
 			expect(screen.getByText('Current value: 6')).toBeInTheDocument();
 		});
 	});
 });
 ```
 
-You may have noticed the `waitFor()` call there. We need this to ensure that Preact had enough time to render to the DOM and flush all pending effects.
-
-```jsx
-test('should increment counter", async () => {
-  render(<Counter initialCount={5}/>);
-
-  fireEvent.click(screen.getByText('Increment'));
-  // WRONG: Preact likely won't have finished rendering here
-  expect(screen.getByText("Current value: 6")).toBeInTheDocument();
-});
-```
+You may have noticed the `waitFor()` call there. `fireEvent` is wrapped in `act()`, so a synchronous state update like this one is rendered straight away, but updates that happen later, such as after a `fetch()` resolves or a timer fires, are not. `waitFor()` makes sure Preact had enough time to render those to the DOM and flush all pending effects.
 
 Under the hood, `waitFor` repeatedly calls the passed callback function until it doesn't throw an error anymore or a timeout runs out (default: 1000ms). In the above example we know that the update is completed, when the counter is incremented and the new value is rendered into the DOM.
 
 We can also write tests in an async-first way by using the "findBy" version of the queries instead of "getBy". Async queries retry using `waitFor` under the hood, and return Promises, so you need to await them.
 
 ```jsx
-test('should increment counter", async () => {
-  render(<Counter initialCount={5}/>);
+test('should increment counter', async () => {
+	render(<Counter initialCount={5} />);
 
-  fireEvent.click(screen.getByText('Increment'));
+	fireEvent.click(screen.getByText('Increment'));
 
-  await screen.findByText('Current value: 6'); // waits for changed element
+	await screen.findByText('Current value: 6'); // waits for changed element
 
-  expect(screen.getByText("Current value: 6")).toBeInTheDocument(); // passes
+	expect(screen.getByText('Current value: 6')).toBeInTheDocument(); // passes
 });
 ```
 

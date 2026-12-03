@@ -690,7 +690,7 @@ Escapa un hijo dinámico pasado a [`jsxTemplate`](#jsxtemplate). Usado por la tr
 
 ## preact/test-utils
 
-Una colección de utilidades para facilitar el testeo de componentes Preact. Normalmente son usadas por librerías de testing como [`enzyme`](/guide/v11/unit-testing-with-enzyme) o [`@testing-library/preact`](/guide/v11/preact-testing-library) en vez de directamente por los usuarios.
+Una colección de utilidades para facilitar el testeo de componentes Preact. Normalmente son usadas por librerías de testing como [`enzyme`](/guide/v10/unit-testing-with-enzyme) o [`@testing-library/preact`](/guide/v11/preact-testing-library) en vez de directamente por los usuarios.
 
 ### setupRerender
 

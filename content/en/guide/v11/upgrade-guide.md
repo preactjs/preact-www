@@ -40,6 +40,15 @@ Preact 11.x distributes its core and add-on bundles exclusively as ES modules us
 
 Modern runtimes with [`require(esm)`](https://nodejs.org/api/modules.html#loading-ecmascript-modules-using-require) support can continue to use `require('preact')`, which will load the ES module. Other CommonJS consumers, UMD global users, and direct imports such as `preact/dist/preact.js` or `preact/dist/preact.min.js` should switch to standard ESM imports or an ESM-focused CDN. A few `preact/compat` support entry points, such as `preact/compat/server`, continue to provide CommonJS wrappers for compatibility.
 
+### Ecosystem compatibility
+
+Starting with Preact 11.1.0, some of our first-party packages need to be on a recent enough version to work with Preact 11. If you use any of the following packages, make sure you're on at least these versions:
+
+- `@preact/signals` 2.11.4
+- `preact-render-to-string` 6.8.2
+
+Older versions of these packages fail to recognize Preact 11's VNodes, which can lead to errors or empty output.
+
 ## What's new
 
 ### Hydration 2.0
@@ -157,8 +166,16 @@ Preact 11 has moved the automatic `px` suffixing for numeric style values from c
 ```jsx
 <h1 style={{ height: 500 }}>Hello World!</h1>
 // Preact 10: <h1 style="height:500px">Hello World!</h1>
-// Preact 11: <h1 style="height:500">Hello World!</h1>
+// Preact 11: <h1>Hello World!</h1> (the browser ignores the unitless value)
 ```
+
+If you're not using `preact/compat`, add the units yourself:
+
+```jsx
+<h1 style={{ height: '500px' }}>Hello World!</h1>
+```
+
+> **Note:** `preact-render-to-string` still appends `px` to numeric values, so server-rendered markup can differ from what the client renders. Including the units yourself avoids the mismatch.
 
 ### Move `defaultProps` support into `preact/compat`
 
@@ -200,6 +217,21 @@ If you still have a need for this you can access the DOM with `this.__v.__e`; `.
 ### Remove `SuspenseList` from `preact/compat`
 
 The implementation and server-side support has always been a bit unclear and incomplete, so we are choosing to remove it.
+
+### Event names for custom events
+
+Preact 11 changes how event names are derived from `on*` props, which mainly affects custom events fired by Custom Elements. If the first letter after `on` is uppercase, the event name is now lowercased. If it's lowercase, the casing is kept exactly as written.
+
+```jsx
+<tab-bar onTabChange={handler} />
+// Preact 10: listens for "TabChange"
+// Preact 11: listens for "tabchange"
+
+<ion-input onionChange={handler} />
+// Preact 10 & 11: listens for "ionChange"
+```
+
+If a Custom Element fires a camelCase event, write the prop so the part after `on` matches the event name exactly (`onionChange` for `"ionChange"`). Event names that start with an uppercase letter, such as `"TabChange"`, can no longer be expressed as a prop; listen for those with a ref and `addEventListener()` instead. See [Triggering custom events](/guide/v11/web-components#triggering-custom-events) for more details.
 
 ### `useEffect` cleanup timing
 

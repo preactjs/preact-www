@@ -22,7 +22,7 @@ There are two ways to create refs in Preact, depending on your preferred compone
 <tab-group tabstring="Classes, Hooks">
 
 ```jsx
-import { createRef } from 'preact';
+import { Component, createRef } from 'preact';
 
 class MyComponent extends Component {
 	countRef = createRef();
@@ -36,7 +36,7 @@ class MyComponent extends Component {
 import { useRef } from 'preact/hooks';
 
 function MyComponent() {
-	const countRef = useRef();
+	const countRef = useRef(0);
 	const inputRef = useRef(null);
 
 	// ...
@@ -149,6 +149,35 @@ render(<MyInput />, document.getElementById('app'));
 > If the provided ref callback is unstable (such as one that's defined inline, as shown above), and _does not_ return a cleanup function, **it will be called twice** upon all rerenders: once with `null` and then once with the actual reference. This is a common issue and the `createRef`/`useRef` APIs make this a little easier by forcing the user to check if `ref.current` is defined.
 >
 > A stable function, for comparison, could be a method on the class component instance, a function defined outside of the component, or a function created with `useCallback`, for example.
+
+### Passing Refs to Components
+
+In Preact 11, `ref` is passed to your components just like any other prop. This means you can hand a ref down to a specific DOM node inside your component, without needing `forwardRef` from `preact/compat`:
+
+```jsx
+// --repl
+import { render } from 'preact';
+import { useRef } from 'preact/hooks';
+// --repl-before
+function FancyInput({ ref, ...props }) {
+	return <input ref={ref} class="fancy-input" {...props} />;
+}
+
+function App() {
+	const inputRef = useRef(null);
+
+	return (
+		<div>
+			<FancyInput ref={inputRef} placeholder="Type here..." />
+			<button onClick={() => inputRef.current.focus()}>Focus input</button>
+		</div>
+	);
+}
+// --repl-after
+render(<App />, document.getElementById('app'));
+```
+
+> **Note:** When using `preact/compat`, refs are not passed to class components, matching React's behavior. See the [upgrade guide](/guide/v11/upgrade-guide#refs-are-forwarded-by-default) for more details.
 
 ## Using Refs to Store Local Values
 

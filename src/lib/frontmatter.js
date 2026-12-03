@@ -1,4 +1,8 @@
 import yaml from 'yaml';
+import { getMarkdownPath } from './content.js';
+import { allRoutes } from '../route-config.js';
+
+export const SITE_ORIGIN = 'https://preactjs.com';
 
 /**
  * Parse Markdown with YAML FrontMatter
@@ -51,6 +55,69 @@ export function cleanReplComments(content) {
 		.trim();
 }
 
+// Fenced code block of any indent, using ``` or ~~~
+const FENCE_REG = /^([ \t]*)(`{3,}|~{3,})[^\n]*\n[\s\S]*?\n[ \t]*\2[ \t]*$/gm;
+
+// Code (fenced blocks & inline spans), which must be left untouched, or a root-relative link,
+// either inline (with an optional title) or reference-style
+const CODE_OR_LINK_REG =
+	/(^([ \t]*)(`{3,}|~{3,})[^\n]*\n[\s\S]*?\n[ \t]*\3[ \t]*$|`[^`\n]+`)|\]\((\/(?!\/)[^)\s]*)(\s+"[^"]*")?\)|^(\[[^\]]+\]:[ \t]*)(\/(?!\/)\S*)/gm;
+
+/**
+ * Replace `<tab-group>` wrappers with a bold label above each tabbed code block,
+ * so the tabs don't become a run of unlabelled code blocks
+ * @param {string} content - Markdown content
+ * @returns {string}
+ */
+export function convertTabGroups(content) {
+	return content.replace(
+		/<tab-group tabstring="([^"]*)">[ \t]*\n([\s\S]*?)<\/tab-group>/g,
+		(_, tabstring, inner) => {
+			const labels = tabstring.split(',').map((label) => label.trim());
+			let i = 0;
+			return inner
+				.replace(FENCE_REG, (block, indent) => {
+					const label = labels[i++];
+					return label ? `${indent}**${label}**\n\n${block}` : block;
+				})
+				.replace(/^\s*\n|\n\s*$/g, '');
+		}
+	);
+}
+
+/**
+ * Turn root-relative links into absolute URLs, pointing at the Markdown
+ * version of a page whenever one is published
+ * @param {string} href - Root-relative link, e.g. `/guide/v11/hooks#useref`
+ * @returns {string}
+ */
+function resolveSiteLink(href) {
+	const [, path, suffix] = href.match(/^([^?#]*)(.*)$/);
+	const pagePath = path.length > 1 ? path.replace(/\/$/, '') : path;
+	const markdownPath =
+		!suffix.startsWith('?') &&
+		allRoutes.includes(pagePath) &&
+		getMarkdownPath(pagePath);
+
+	return SITE_ORIGIN + (markdownPath ? markdownPath + suffix : href);
+}
+
+/**
+ * Rewrite root-relative Markdown links (inline & reference-style) outside of code
+ * @param {string} content - Markdown content
+ * @returns {string}
+ */
+export function absolutizeLinks(content) {
+	return content.replace(
+		CODE_OR_LINK_REG,
+		(match, code, _indent, _fence, href, title = '', label, refHref) => {
+			if (code) return match;
+			if (href) return `](${resolveSiteLink(href)}${title})`;
+			return label + resolveSiteLink(refHref);
+		}
+	);
+}
+
 /**
  * Convert a content file into plain Markdown, without FrontMatter or site-only markup
  * @param {string} content - Raw markdown content with frontmatter
@@ -59,8 +126,12 @@ export function cleanReplComments(content) {
  */
 export function toPlainMarkdown(content, path) {
 	const { title, body, meta } = parseFrontmatter(content, path);
-	let markdown = cleanReplComments(
-		body.replace(/<toc><\/toc>/g, '').replace(/---\s*\n\s*\n\s*---/g, '---')
+	let markdown = absolutizeLinks(
+		cleanReplComments(
+			convertTabGroups(
+				body.replace(/<toc><\/toc>/g, '').replace(/---\s*\n\s*\n\s*---/g, '---')
+			)
+		)
 	);
 
 	if (!markdown.startsWith('# ')) markdown = `# ${title}\n\n${markdown}`;
