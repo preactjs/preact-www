@@ -100,7 +100,6 @@ export function Splitter({
 			)}
 		>
 			<div class={cx(s.first, s.area)}>{children}</div>
-			{/* Not draggable while `force` fixes the size */}
 			<div
 				class={cx(s.splitter, force && s.fixed)}
 				onPointerDown={force ? undefined : splitterPointerDown}

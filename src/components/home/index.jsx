@@ -740,7 +740,6 @@ function Playground() {
 	const [selected, setSelected] = useState(PLAYGROUND_START[0].id);
 	const [moved, setMoved] = useState(false);
 
-	/** Moves the selected hexagon, within the board */
 	/** @param {number[]} move */
 	const moveSelected = (move) => {
 		setMoved(true);

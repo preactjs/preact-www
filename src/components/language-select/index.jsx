@@ -9,8 +9,6 @@ import {
 import style from './style.module.css';
 
 /**
- * The site language picker
- *
  * @param {{ class?: string, focusFallback?: string }} props
  *   `focusFallback`: selector for where focus goes if a resize hides it
  *   (see `useFocusRescue`)

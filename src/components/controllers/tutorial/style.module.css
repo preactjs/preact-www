@@ -181,7 +181,6 @@
 						border-color: var(--accent-soft);
 					}
 
-					/* The same focus ring as the site's other buttons */
 					&:focus-visible {
 						outline: 2px solid var(--accent-soft);
 						outline-offset: 2px;
