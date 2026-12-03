@@ -422,7 +422,7 @@ import { useState, useRef } from 'preact/hooks';
 // --repl-before
 const LimitedInput = () => {
 	const [value, setValue] = useState('');
-	const inputRef = useRef();
+	const inputRef = useRef(null);
 
 	const onInput = (e) => {
 		if (e.currentTarget.value.length <= 3) {

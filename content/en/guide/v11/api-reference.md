@@ -428,7 +428,7 @@ const Memoed2 = memo(MyComponent, (prevProps, nextProps) => {
 
 ### forwardRef
 
-In some cases when writing a component you want to allow the user to get hold of a specific reference further down the tree. With `forwardRef` you can sort-of "forward" the `ref` property:
+In Preact 11, `ref` is passed to components like any other prop, so you can usually [pass it down directly](/guide/v11/refs#passing-refs-to-components) instead. `forwardRef` remains available in `preact/compat` for compatibility with libraries written for React:
 
 ```jsx
 import { createRef, render } from 'preact';
@@ -445,8 +445,6 @@ render(<MyComponent ref={ref} />, dom);
 ```
 
 This component is most useful for library authors.
-
-> **Note:** This is less likely to be useful in Preact v11 as [refs are now forwarded by default](/guide/v11/upgrade-guide#refs-are-forwarded-by-default).
 
 ### StrictMode
 

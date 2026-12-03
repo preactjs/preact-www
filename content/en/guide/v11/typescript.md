@@ -82,7 +82,6 @@ like this. This way, your alias will work properly when libraries import React.
   "compilerOptions": {
     ...
     "skipLibCheck": true,
-    "baseUrl": "./",
     "paths": {
       "react": ["./node_modules/preact/compat/"],
       "react/jsx-runtime": ["./node_modules/preact/jsx-runtime"],
