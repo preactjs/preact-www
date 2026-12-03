@@ -25,7 +25,7 @@ Standard browser events work very similarly to how events work in React, with a 
 - standard `onInput` should be used instead of React's `onChange` for form inputs (**only if `preact/compat` is not used**)
 - standard `onDblClick` should be used instead of React's `onDoubleClick` (**only if `preact/compat` is not used**)
 
-Another notable difference is that Preact follows the DOM specification more closely. Custom elements are supported like any other element, and custom events are supported with case-sensitive names (as they are in the DOM).
+Another notable difference is that Preact follows the DOM specification more closely. Custom elements are supported like any other element, and custom events are supported too: an `on*` prop whose first letter after `on` is lowercase keeps its casing (`onionChange` listens for `"ionChange"`), while one starting with an uppercase letter is lowercased (`onTabChange` listens for `"tabchange"`). See [Triggering custom events](/guide/v11/web-components#triggering-custom-events) for more details.
 
 ## Version Compatibility
 

@@ -1,11 +1,14 @@
 import fs from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { parseFrontmatter, toPlainMarkdown } from '../src/lib/frontmatter.js';
+import {
+	parseFrontmatter,
+	toPlainMarkdown,
+	SITE_ORIGIN
+} from '../src/lib/frontmatter.js';
 import { getMarkdownPath } from '../src/lib/content.js';
 import { docPages } from '../src/route-config.js';
 import englishTranslations from '../src/locales/en.json' with { type: 'json' };
 
-const origin = 'https://preactjs.com';
 const guideDir = fileURLToPath(
 	new URL('../content/en/guide/v11', import.meta.url)
 );
@@ -31,7 +34,7 @@ async function readSections() {
 			pages.push({
 				title,
 				description,
-				url: `${origin}${getMarkdownPath(`/guide/v11${route}`)}`,
+				url: `${SITE_ORIGIN}${getMarkdownPath(`/guide/v11${route}`)}`,
 				body: toPlainMarkdown(content, file)
 			});
 		}
@@ -57,7 +60,7 @@ function generateIndex(sections) {
 		}
 	}
 
-	content += `\n## Optional\n\n- [Full documentation](${origin}/llms-full.txt): All pages above in a single file\n`;
+	content += `\n## Optional\n\n- [Full documentation](${SITE_ORIGIN}/llms-full.txt): All pages above in a single file\n`;
 
 	return content;
 }

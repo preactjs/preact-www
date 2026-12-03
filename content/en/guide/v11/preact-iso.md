@@ -48,7 +48,7 @@ function App() {
 					<Route path="/profiles" component={Profiles} />
 					<Route path="/profile/:id" component={Profile} />
 					{/* `default` prop indicates a fallback route. Useful for 404 pages */}
-					<NotFound default />
+					<Route default component={NotFound} />
 				</Router>
 			</ErrorBoundary>
 		</LocationProvider>
@@ -62,7 +62,7 @@ function App() {
 
 ## Prerendering
 
-`prerender()` renders a Virtual DOM tree to an HTML string using [`preact-render-to-string`](https://github.com/preactjs/preact-render-to-string). The Promise returned from `prerender()` resolves to an Object with `html` and `links[]` properties. The `html` property contains your pre-rendered static HTML markup, and `links` is an Array of any non-external URL strings found in links on the generated page.
+`prerender()` renders a Virtual DOM tree to an HTML string using [`preact-render-to-string`](https://github.com/preactjs/preact-render-to-string). The Promise returned from `prerender()` resolves to an Object with `html` and `links` properties. The `html` property contains your pre-rendered static HTML markup, and `links` is a `Set` of any non-external URL strings found in links on the generated page.
 
 Primarily meant for use with prerendering via [`@preact/preset-vite`](https://github.com/preactjs/preset-vite#prerendering-configuration) or other prerendering systems that share the API. If you're server-side rendering your app via any other method, you can use `preact-render-to-string` (specifically `renderToStringAsync()`) directly.
 
@@ -72,6 +72,7 @@ import {
 	ErrorBoundary,
 	Router,
 	lazy,
+	hydrate,
 	prerender as ssr
 } from 'preact-iso';
 
@@ -90,7 +91,9 @@ function App() {
 	);
 }
 
-hydrate(<App />);
+if (typeof window !== 'undefined') {
+	hydrate(<App />);
+}
 
 export async function prerender(data) {
 	return await ssr(<App />);
@@ -121,9 +124,9 @@ function App() {
 		<LocationProvider>
 			<ErrorBoundary>
 				<Router>
-					<Router path="/movies" component={AllMovies} />
+					<Route path="/movies" component={AllMovies} />
 					<Route path="/movies/*" component={Movies} />
-					<NotFound default />
+					<Route default component={NotFound} />
 				</Router>
 			</ErrorBoundary>
 		</LocationProvider>
@@ -241,7 +244,7 @@ function App() {
 
 				<Profiles path="/profiles" />
 				<Profile path="/profile/:id" />
-				<NotFound default />
+				<Route default component={NotFound} />
 			</Router>
 		</LocationProvider>
 	);
@@ -401,7 +404,7 @@ However, it is just a simple utility method. By no means is it essential to use,
 
 ### prerender()
 
-Renders a Virtual DOM tree to an HTML string using `preact-render-to-string`. The Promise returned from `prerender()` resolves to an Object with `html` and `links[]` properties. The `html` property contains your pre-rendered static HTML markup, and `links` is an Array of any non-external URL strings found in links on the generated page.
+Renders a Virtual DOM tree to an HTML string using `preact-render-to-string`. The Promise returned from `prerender()` resolves to an Object with `html` and `links` properties. The `html` property contains your pre-rendered static HTML markup, and `links` is a `Set` of any non-external URL strings found in links on the generated page.
 
 Pairs primarily with [`@preact/preset-vite`](https://github.com/preactjs/preset-vite#prerendering-configuration)'s prerendering.
 

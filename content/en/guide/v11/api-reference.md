@@ -210,7 +210,7 @@ class MyComponent extends Component {
 	// ...
 
 	render() {
-		return <input ref={inputRef} />;
+		return <input ref={this.inputRef} />;
 	}
 }
 ```
@@ -343,8 +343,8 @@ Returns the total number children.
 
 ```jsx
 function MyComponent(props) {
-	const children = Children.count(props.children);
-	return <div>I have {children.length} children</div>;
+	const count = Children.count(props.children);
+	return <div>I have {count} children</div>;
 }
 ```
 
@@ -365,7 +365,7 @@ function List(props) {
 
 #### Children.toArray
 
-`Children.count(children)`
+`Children.toArray(children)`
 
 Converts children to a flat array. An alias of [`toChildArray`](#tochildarray).
 
@@ -597,11 +597,10 @@ Return the component stack that was captured up to this point. Combination of [`
 
 ```jsx
 import { render } from 'preact';
-import { getCurrentVNode } from 'preact/debug';
+import { captureOwnerStack } from 'preact/debug';
 
 function MyComponent() {
-	const currentVNode = getCurrentVNode();
-	console.log(currentVNode);
+	console.log(captureOwnerStack());
 	// Logs:
 	//
 	// in MyComponent
@@ -635,11 +634,7 @@ function useCount(init) {
 
 function App() {
 	const [count, setCount] = useCount(0);
-	return (
-		<button onClick={() => setCount(c => c + 1)}>
-			{count}
-		</button>;
-	);
+	return <button onClick={() => setCount((c) => c + 1)}>{count}</button>;
 }
 ```
 
@@ -664,7 +659,7 @@ jsx('div', { id: 'foo', children: 'Hello!' });
 
 Alias of [`jsx`](#jsx), provided for compatibility.
 
-### jsxDev
+### jsxDEV
 
 Alias of [`jsx`](#jsx), provided for compatibility.
 
@@ -692,7 +687,7 @@ Escape a dynamic child passed to [`jsxTemplate`](#jsxtemplate). Used by Deno's "
 
 ## preact/test-utils
 
-A collection of utilities to facilitate testing Preact components. Usually these are used by a testing library like [`enzyme`](/guide/v11/unit-testing-with-enzyme) or [`@testing-library/preact`](/guide/v11/preact-testing-library) rather than directly by users.
+A collection of utilities to facilitate testing Preact components. Usually these are used by a testing library like [`@testing-library/preact`](/guide/v11/preact-testing-library) rather than directly by users.
 
 ### setupRerender
 

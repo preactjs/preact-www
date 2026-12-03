@@ -239,13 +239,13 @@ function MySelect() {
 
 	return (
 		<div class="form-example">
-			<select onChange={e => setValue(e.currentTarget.value)}>
+			<select onChange={(e) => setValue(e.currentTarget.value)}>
 				<option value="A">A</option>
 				<option value="B">B</option>
 				<option value="C">C</option>
 			</select>
 			<p>You selected: {value}</p>
-		</form>
+		</div>
 	);
 }
 // --repl-after
@@ -380,7 +380,7 @@ import { render, Component, createRef } from 'preact';
 // --repl-before
 class LimitedInput extends Component {
 	state = { value: '' };
-	inputRef = createRef(null);
+	inputRef = createRef();
 
 	onInput = (e) => {
 		if (e.currentTarget.value.length <= 3) {

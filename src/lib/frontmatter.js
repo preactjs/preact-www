@@ -1,4 +1,7 @@
 import yaml from 'yaml';
+import { getMarkdownPath } from './content.js';
+
+export const SITE_ORIGIN = 'https://preactjs.com';
 
 /**
  * Parse Markdown with YAML FrontMatter
@@ -52,6 +55,67 @@ export function cleanReplComments(content) {
 }
 
 /**
+ * Replace `<tab-group>` wrappers with a bold label above each tabbed code block,
+ * so the tabs don't become a run of unlabelled code blocks
+ * @param {string} content - Markdown content
+ * @returns {string}
+ */
+export function convertTabGroups(content) {
+	return content.replace(
+		/<tab-group tabstring="([^"]*)">\s*([\s\S]*?)\s*<\/tab-group>/g,
+		(_, tabstring, inner) => {
+			const labels = tabstring.split(',').map((label) => label.trim());
+			let i = 0;
+			return inner.replace(
+				/^```[^\n]*\n[\s\S]*?^```$/gm,
+				(block) => `**${labels[i++]}**\n\n${block}`
+			);
+		}
+	);
+}
+
+/**
+ * Turn root-relative links into absolute URLs, pointing at the Markdown
+ * version of a page whenever one is published
+ * @param {string} href - Root-relative link, e.g. `/guide/v11/hooks#useref`
+ * @returns {string}
+ */
+function resolveSiteLink(href) {
+	const [, path, suffix] = href.match(/^([^?#]*)(.*)$/);
+	const pagePath = path.length > 1 ? path.replace(/\/$/, '') : path;
+	const markdownPath =
+		!suffix.startsWith('?') &&
+		!/\.[a-z0-9]+$/i.test(pagePath) &&
+		getMarkdownPath(pagePath);
+
+	return SITE_ORIGIN + (markdownPath ? markdownPath + suffix : href);
+}
+
+/**
+ * Rewrite root-relative Markdown links (inline & reference-style) outside of code blocks
+ * @param {string} content - Markdown content
+ * @returns {string}
+ */
+export function absolutizeLinks(content) {
+	return content
+		.split(/(^```[^\n]*\n[\s\S]*?^```$)/m)
+		.map((part, i) =>
+			i % 2
+				? part
+				: part
+						.replace(
+							/\]\((\/[^)\s]*)\)/g,
+							(_, href) => `](${resolveSiteLink(href)})`
+						)
+						.replace(
+							/^(\[[^\]]+\]:\s*)(\/\S*)/gm,
+							(_, label, href) => label + resolveSiteLink(href)
+						)
+		)
+		.join('');
+}
+
+/**
  * Convert a content file into plain Markdown, without FrontMatter or site-only markup
  * @param {string} content - Raw markdown content with frontmatter
  * @param {string} path - File path for error reporting
@@ -59,8 +123,12 @@ export function cleanReplComments(content) {
  */
 export function toPlainMarkdown(content, path) {
 	const { title, body, meta } = parseFrontmatter(content, path);
-	let markdown = cleanReplComments(
-		body.replace(/<toc><\/toc>/g, '').replace(/---\s*\n\s*\n\s*---/g, '---')
+	let markdown = absolutizeLinks(
+		cleanReplComments(
+			convertTabGroups(
+				body.replace(/<toc><\/toc>/g, '').replace(/---\s*\n\s*\n\s*---/g, '---')
+			)
+		)
 	);
 
 	if (!markdown.startsWith('# ')) markdown = `# ${title}\n\n${markdown}`;

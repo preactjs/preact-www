@@ -22,7 +22,7 @@ There are two ways to create refs in Preact, depending on your preferred compone
 <tab-group tabstring="Classes, Hooks">
 
 ```jsx
-import { createRef } from 'preact';
+import { Component, createRef } from 'preact';
 
 class MyComponent extends Component {
 	countRef = createRef();

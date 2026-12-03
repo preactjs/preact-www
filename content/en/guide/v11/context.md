@@ -202,7 +202,7 @@ To pass down a value through the context, a component needs to have the `getChil
 
 ```jsx
 // --repl
-import { render } from 'preact';
+import { render, Component } from 'preact';
 
 const SomeOtherComponent = (props) => props.children;
 // --repl-before

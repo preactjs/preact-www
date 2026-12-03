@@ -55,10 +55,6 @@ Writing raw `h` or `createElement` calls can be tedious. JSX has the advantage o
 </script>
 ```
 
-> **Tip:** HTM also provides a convenient single-import Preact version:
->
-> `import { html, render } from 'https://esm.sh/htm@3.1.1/preact/standalone'`
-
 For a more scalable solution, see [Import Maps -- Basic Usage](/guide/v11/no-build-workflows#basic-usage), and for more information on HTM, check out its [documentation][htm].
 
 [htm]: https://github.com/developit/htm
