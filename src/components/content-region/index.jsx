@@ -11,13 +11,11 @@ export default function ContentRegion({ content, components, ...props }) {
 	components = Object.assign({}, COMPONENTS, components);
 
 	useEffect(() => {
-		const hash = location.hash;
-		if (hash) {
-			// Hack to force a scroll
-			location.hash = '';
-			location.hash = hash;
-		}
-	}, [props.current]);
+		// Scroll to the linked heading once the page's content has rendered, as
+		// client-side navigation (and its scroll reset) skips the browser's own handling
+		const id = decodeURIComponent(location.hash.slice(1));
+		if (id) document.getElementById(id)?.scrollIntoView();
+	}, [content]);
 
 	return (
 		<content-region name={props.current} can-edit={props.canEdit}>
