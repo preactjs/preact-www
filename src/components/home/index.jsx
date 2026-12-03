@@ -227,7 +227,6 @@ function Hero() {
 				/>
 			</button>
 			<div class={style.heroText}>
-				<Typewriter />
 				<h1 class={style.heroTitle} lang={t.lang('title')}>
 					{t
 						.text('title')
@@ -270,99 +269,6 @@ function Hero() {
 				</div>
 			</div>
 		</section>
-	);
-}
-
-const ADJECTIVES = [
-	'Petite',
-	'Performant',
-	'Painless',
-	'Plastic-free',
-	'Pocket-sized',
-	'Potato powered',
-	'Proudly tiny'
-].map((word) => word + 'ㅤ');
-// Monospaced, so the most characters is the widest
-const LONGEST_ADJECTIVE = ADJECTIVES.reduce((a, b) =>
-	b.length > a.length ? b : a
-);
-
-function Typewriter() {
-	const t = useHomeCopy();
-	const reducedMotion = useReducedMotion();
-	// It cycles indefinitely, so it can be paused (WCAG 2.2.2)
-	const [paused, setPaused] = useState(false);
-	const [index, setIndex] = useState(0);
-	const [length, setLength] = useState(1);
-	const word = ADJECTIVES[index];
-	const still = reducedMotion || paused;
-
-	useEffect(() => {
-		// Without motion, settle on the first word instead of cycling forever
-		if (reducedMotion) {
-			setIndex(0);
-			setLength(ADJECTIVES[0].length);
-			return;
-		}
-		// Paused: show the whole current word
-		if (paused) {
-			setLength(word.length);
-			return;
-		}
-		const done = length === word.length;
-		const timer = setTimeout(
-			() => {
-				if (done) {
-					setIndex((i) => (i + 1) % ADJECTIVES.length);
-					setLength(1);
-				} else {
-					setLength((l) => l + 1);
-				}
-			},
-			done ? 2200 : length === 1 ? 1000 : 80
-		);
-		return () => clearTimeout(timer);
-	}, [length, word.length, reducedMotion, paused]);
-
-	const cursor = !still && length > 1 && length !== word.length ? '█' : '';
-
-	return (
-		<div class={style.typewriter}>
-			{!reducedMotion && (
-				<button
-					type="button"
-					class={style.typewriterPause}
-					aria-pressed={paused}
-					aria-label={t.text('pauseAnimation')}
-					lang={t.lang('pauseAnimation')}
-					onClick={() => setPaused((p) => !p)}
-				>
-					<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-						{paused ? (
-							<path d="M3 1.5v9l7.5-4.5z" fill="currentColor" />
-						) : (
-							<path
-								d="M2.5 1.5h2.5v9H2.5zM7 1.5h2.5v9H7z"
-								fill="currentColor"
-							/>
-						)}
-					</svg>
-				</button>
-			)}
-			{/* A fixed width (that of the longest phrase), so a centred line
-			    doesn't move the pause button as the text changes */}
-			<span class={style.typewriterText} aria-hidden="true">
-				<span class={style.typewriterSizer}>
-					<span class={style.prompt}>&gt;</span>
-					{LONGEST_ADJECTIVE}React
-				</span>
-				<span>
-					<span class={style.prompt}>&gt;</span>
-					<span>{word.slice(0, length)}</span>
-					<span class={style.typewriterReact}>{cursor}React</span>
-				</span>
-			</span>
-		</div>
 	);
 }
 

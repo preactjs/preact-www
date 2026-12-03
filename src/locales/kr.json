@@ -106,7 +106,6 @@
 		"showPlayground": "육각형 플레이그라운드 보기",
 		"playgroundTitle": "지금 바로 시작하세요. 새로운 방식으로",
 		"playgroundText": "육각형을 선택하고 화살표 키나 아래 버튼으로 움직여 보세요.",
-		"pauseAnimation": "애니메이션 일시 정지",
 		"playgroundLabel": "육각형 플레이그라운드. Tab 키로 육각형에 포커스한 다음, 화살표 키나 그 아래 버튼으로 움직이세요",
 		"hexagonLabel": "{id} 육각형, 위치 {x}, {y}",
 		"moveLeft": "선택한 육각형을 왼쪽으로 이동",

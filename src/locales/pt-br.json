@@ -90,7 +90,6 @@
 		"showPlayground": "Mostrar o playground de hexágonos",
 		"playgroundTitle": "Comece a construir agora. De um jeito diferente",
 		"playgroundText": "Selecione um hexágono e mova-o com as setas do teclado ou com os botões abaixo.",
-		"pauseAnimation": "Pausar animação",
 		"playgroundLabel": "Playground de hexágonos. Use Tab para chegar a um hexágono e depois as setas do teclado ou os botões abaixo dele para movê-lo",
 		"hexagonLabel": "Hexágono {id}, em {x}, {y}",
 		"moveLeft": "Mover o hexágono selecionado para a esquerda",

@@ -93,7 +93,6 @@
 		"showPlayground": "Hexagon-Playground anzeigen",
 		"playgroundTitle": "Jetzt loslegen. Anders",
 		"playgroundText": "Wähle ein Hexagon aus und bewege es mit den Pfeiltasten oder den Buttons unten.",
-		"pauseAnimation": "Animation pausieren",
 		"playgroundLabel": "Hexagon-Playground. Wechsle mit der Tabulatortaste zu einem Hexagon und bewege es dann mit den Pfeiltasten oder den Buttons darunter",
 		"hexagonLabel": "Hexagon {id}, bei {x}, {y}",
 		"moveLeft": "Ausgewähltes Hexagon nach links bewegen",

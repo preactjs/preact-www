@@ -125,7 +125,6 @@
 		"showPlayground": "显示六边形演练场",
 		"playgroundTitle": "立即开始构建，与众不同",
 		"playgroundText": "选择一个六边形，然后使用方向键或下方按钮移动它。",
-		"pauseAnimation": "暂停动画",
 		"playgroundLabel": "六边形演练场。按 Tab 键聚焦到某个六边形，然后使用方向键或其下方的按钮移动它",
 		"hexagonLabel": "{id} 六边形，位于 {x}, {y}",
 		"moveLeft": "将选中的六边形向左移动",

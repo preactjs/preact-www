@@ -63,7 +63,6 @@
 		"showPlayground": "Mostra il playground degli esagoni",
 		"playgroundTitle": "Inizia a costruire ora. In modo diverso",
 		"playgroundText": "Seleziona un esagono e spostalo con i tasti freccia o con i pulsanti qui sotto.",
-		"pauseAnimation": "Metti in pausa l'animazione",
 		"playgroundLabel": "Playground degli esagoni. Raggiungi un esagono con Tab, poi spostalo con i tasti freccia o con i pulsanti sottostanti",
 		"hexagonLabel": "Esagono {id}, in {x}, {y}",
 		"moveLeft": "Sposta a sinistra l'esagono selezionato",

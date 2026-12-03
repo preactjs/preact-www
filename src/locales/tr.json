@@ -63,7 +63,6 @@
 		"showPlayground": "Altıgen oyun alanını göster",
 		"playgroundTitle": "Hemen geliştirmeye başla. Farklı bir şekilde",
 		"playgroundText": "Bir altıgen seç ve onu ok tuşlarıyla ya da aşağıdaki düğmelerle hareket ettir.",
-		"pauseAnimation": "Animasyonu duraklat",
 		"playgroundLabel": "Altıgen oyun alanı. Tab ile bir altıgene geç, ardından onu hareket ettirmek için ok tuşlarını ya da altındaki düğmeleri kullan",
 		"hexagonLabel": "Altıgen {id}, konum {x}, {y}",
 		"moveLeft": "Seçili altıgeni sola taşı",

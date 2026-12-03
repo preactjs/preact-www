@@ -63,7 +63,6 @@
 		"showPlayground": "Afficher le bac à sable des hexagones",
 		"playgroundTitle": "Commencez à construire. Autrement",
 		"playgroundText": "Sélectionnez un hexagone et déplacez-le avec les flèches du clavier ou les boutons ci-dessous.",
-		"pauseAnimation": "Mettre l'animation en pause",
 		"playgroundLabel": "Bac à sable des hexagones. Atteignez un hexagone avec Tab, puis déplacez-le avec les flèches du clavier ou les boutons en dessous",
 		"hexagonLabel": "Hexagone {id}, en {x}, {y}",
 		"moveLeft": "Déplacer l'hexagone sélectionné vers la gauche",

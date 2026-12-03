@@ -92,7 +92,6 @@
 		"showPlayground": "六角形のプレイグラウンドを表示",
 		"playgroundTitle": "さあ、作り始めましょう。これまでとは違うやり方で",
 		"playgroundText": "六角形を選択して、矢印キーまたは下のボタンで動かしてみましょう。",
-		"pauseAnimation": "アニメーションを一時停止",
 		"playgroundLabel": "六角形のプレイグラウンド。Tabキーで六角形にフォーカスし、矢印キーまたはその下のボタンで動かします",
 		"hexagonLabel": "{id}の六角形、位置 {x}, {y}",
 		"moveLeft": "選択した六角形を左に移動",

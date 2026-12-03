@@ -174,67 +174,6 @@
 	}
 }
 
-.typewriter {
-	display: inline-flex;
-	align-items: center;
-	width: fit-content;
-	padding: 0.2em 0.6em;
-	color: var(--accent-soft);
-	font-family: var(--font-mono);
-	font-size: 0.6em;
-	font-weight: 600;
-	letter-spacing: 0.12em;
-	text-transform: uppercase;
-	white-space: pre;
-}
-
-.prompt {
-	margin-right: 0.5rem;
-}
-
-.typewriterText {
-	display: inline-grid;
-	/* Grows from the left within its fixed width, also in the centred
-	   (narrow) hero */
-	text-align: left;
-
-	& > * {
-		grid-area: 1 / 1;
-	}
-}
-
-.typewriterSizer {
-	visibility: hidden;
-}
-
-.typewriterPause {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 24px;
-	height: 24px;
-	margin-right: 0.5rem;
-	padding: 0;
-	color: var(--text-secondary);
-	background: none;
-	border: 0;
-	cursor: pointer;
-
-	&:hover {
-		color: var(--accent-soft);
-	}
-
-	&:focus-visible {
-		outline: 2px solid var(--accent-soft);
-		outline-offset: 0;
-	}
-}
-
-.typewriterReact {
-	color: var(--text);
-	opacity: 0.7;
-}
-
 .heroTitle {
 	margin: 0;
 	color: var(--text-h);
