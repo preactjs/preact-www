@@ -122,7 +122,7 @@ To transpile JSX, you need a Babel plugin that converts it to valid JavaScript c
 }
 ```
 
-> **Note:** If you'd rather use the classic transform, set `"pragma": "h"` and `"pragmaFrag": "Fragment"` instead. You'll then need to import `h` (and `Fragment`, if used) from `preact` in every file that contains JSX.
+> **Note:** If you'd rather use the classic transform, set `"runtime": "classic"`, `"pragma": "h"` and `"pragmaFrag": "Fragment"` instead. You'll then need to import `h` (and `Fragment`, if used) from `preact` in every file that contains JSX.
 
 > [Babel](https://babeljs.io/) has some of the best documentation out there. We highly recommend checking it out for questions surrounding Babel and how to set it up.
 

@@ -529,7 +529,7 @@ const App = (props) => {
 };
 ```
 
-> When rendering on the server, this hook needs preact-render-to-string 6.8.2 or later with Preact 11.
+> When rendering on the server, make sure your version of `preact-render-to-string` is compatible with Preact 11. See [Ecosystem compatibility](/guide/v11/upgrade-guide#ecosystem-compatibility).
 
 ### useDebugValue
 

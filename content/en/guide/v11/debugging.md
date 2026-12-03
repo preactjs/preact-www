@@ -25,7 +25,7 @@ The [Preact Devtools] can be installed in the extension store of your browser.
 - [For Firefox](https://addons.mozilla.org/en-US/firefox/addon/preact-devtools/)
 - [For Edge](https://microsoftedge.microsoft.com/addons/detail/hdkhobcafnfejjieimdkmjaiihkjpmhk)
 
-Once installed we need to import `preact/debug` somewhere to initialize the connection to the extension. Make sure that this import is **the first** import in your whole app.
+Once installed we need to import `preact/debug` somewhere to initialize the connection to the extension. Make sure that it's loaded before your app is first rendered.
 
 > `@preact/preset-vite` automatically imports `preact/debug` in your entry file during development. You can safely skip the setup & strip steps if you're using it!
 

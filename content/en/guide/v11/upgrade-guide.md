@@ -175,6 +175,8 @@ If you're not using `preact/compat`, add the units yourself:
 <h1 style={{ height: '500px' }}>Hello World!</h1>
 ```
 
+> **Note:** `preact-render-to-string` still appends `px` to numeric values, so server-rendered markup can differ from what the client renders. Including the units yourself avoids the mismatch.
+
 ### Move `defaultProps` support into `preact/compat`
 
 This has been moved into `preact/compat` as it's less commonly used today due to the rise of functional components and hooks.
@@ -229,7 +231,7 @@ Preact 11 changes how event names are derived from `on*` props, which mainly aff
 // Preact 10 & 11: listens for "ionChange"
 ```
 
-If a Custom Element fires a camelCase event, write the prop so the part after `on` matches the event name exactly (`onionChange` for `"ionChange"`). See [Triggering custom events](/guide/v11/web-components#triggering-custom-events) for more details.
+If a Custom Element fires a camelCase event, write the prop so the part after `on` matches the event name exactly (`onionChange` for `"ionChange"`). Event names that start with an uppercase letter, such as `"TabChange"`, can no longer be expressed as a prop; listen for those with a ref and `addEventListener()` instead. See [Triggering custom events](/guide/v11/web-components#triggering-custom-events) for more details.
 
 ### `useEffect` cleanup timing
 

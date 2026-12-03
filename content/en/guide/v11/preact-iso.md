@@ -91,9 +91,7 @@ function App() {
 	);
 }
 
-if (typeof window !== 'undefined') {
-	hydrate(<App />);
-}
+hydrate(<App />);
 
 export async function prerender(data) {
 	return await ssr(<App />);
@@ -244,7 +242,7 @@ function App() {
 
 				<Profiles path="/profiles" />
 				<Profile path="/profile/:id" />
-				<Route default component={NotFound} />
+				<NotFound default />
 			</Router>
 		</LocationProvider>
 	);

@@ -27,7 +27,7 @@ npm install --save-dev @testing-library/preact
 
 ### Setting up Vitest
 
-We recommend [Vitest](https://vitest.dev/), as it supports Preact's ES modules out of the box. Install `vitest` and `jsdom`, then enable the `jsdom` environment in your `vite.config.js`:
+We recommend [Vitest](https://vitest.dev/), as it supports Preact's ES modules out of the box. Install `vitest`, `jsdom` and [`@testing-library/jest-dom`](https://github.com/testing-library/jest-dom) (for DOM assertions like `toBeInTheDocument()`), then enable the `jsdom` environment in your `vite.config.js`:
 
 ```js
 import { defineConfig } from 'vite';
@@ -37,20 +37,22 @@ export default defineConfig({
 	plugins: [preact()],
 	test: {
 		environment: 'jsdom',
-		globals: true
+		globals: true,
+		setupFiles: ['@testing-library/jest-dom/vitest']
 	}
 });
 ```
 
 ### Setting up Jest
 
-Jest doesn't include a DOM environment by default, so you'll need to install `jest-environment-jsdom` and set `testEnvironment` to `"jsdom"`.
+Jest doesn't include a DOM environment by default, so you'll need to install `jest-environment-jsdom` and set `testEnvironment` to `"jsdom"`. Install `@testing-library/jest-dom` as well for DOM assertions like `toBeInTheDocument()`.
 
 Preact 11 is distributed exclusively as ES modules, which Jest can't load without transforming them first. Using [babel-jest](https://github.com/jestjs/jest/tree/main/packages/babel-jest), tell Jest to also transform `.mjs` files and to not skip `preact` in `node_modules`:
 
 ```json
 {
 	"testEnvironment": "jsdom",
+	"setupFilesAfterEnv": ["@testing-library/jest-dom"],
 	"transform": {
 		"^.+\\.m?[jt]sx?$": "babel-jest"
 	},
@@ -93,10 +95,9 @@ export function Counter({ initialCount }) {
 }
 ```
 
-We want to verify that our Counter displays the initial count and that clicking the button will increment it. Using the test runner of your choice, like [Jest](https://github.com/facebook/jest) or [Mocha](https://github.com/mochajs/mocha), we can write these two scenarios down:
+We want to verify that our Counter displays the initial count and that clicking the button will increment it. Using the test runner of your choice, like [Vitest](https://vitest.dev/) or [Jest](https://jestjs.io/), we can write these two scenarios down:
 
 ```jsx
-import { expect } from 'expect';
 import { h } from 'preact';
 import { render, fireEvent, screen, waitFor } from '@testing-library/preact';
 
@@ -114,24 +115,13 @@ describe('Counter', () => {
 		fireEvent.click(screen.getByText('Increment'));
 		await waitFor(() => {
 			// .toBeInTheDocument() is an assertion that comes from jest-dom.
-			// Otherwise you could use .toBeDefined().
 			expect(screen.getByText('Current value: 6')).toBeInTheDocument();
 		});
 	});
 });
 ```
 
-You may have noticed the `waitFor()` call there. We need this to ensure that Preact had enough time to render to the DOM and flush all pending effects.
-
-```jsx
-test('should increment counter', async () => {
-	render(<Counter initialCount={5} />);
-
-	fireEvent.click(screen.getByText('Increment'));
-	// WRONG: Preact likely won't have finished rendering here
-	expect(screen.getByText('Current value: 6')).toBeInTheDocument();
-});
-```
+You may have noticed the `waitFor()` call there. `fireEvent` is wrapped in `act()`, so a synchronous state update like this one is rendered straight away, but updates that happen later, such as after a `fetch()` resolves or a timer fires, are not. `waitFor()` makes sure Preact had enough time to render those to the DOM and flush all pending effects.
 
 Under the hood, `waitFor` repeatedly calls the passed callback function until it doesn't throw an error anymore or a timeout runs out (default: 1000ms). In the above example we know that the update is completed, when the counter is incremented and the new value is rendered into the DOM.
 
