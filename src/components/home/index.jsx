@@ -276,7 +276,6 @@ function Hero() {
 const ADJECTIVES = [
 	'Petite',
 	'Performant',
-	'Purple',
 	'Painless',
 	'Plastic-free',
 	'Pocket-sized',
