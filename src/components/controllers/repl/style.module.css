@@ -44,11 +44,7 @@
 			/* Shrink rather than run under the Share button on narrow screens */
 			flex: 0 1 auto;
 			min-width: 0;
-			padding: 0.25rem;
-			border: 1px solid var(--border);
-			background: var(--bg);
-			color: var(--text);
-			font: inherit;
+			padding-block: 0.25rem;
 		}
 
 		button {

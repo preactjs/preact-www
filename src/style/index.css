@@ -44,7 +44,22 @@ ul {
 }
 
 select {
-	font-size: 100%;
+	/* A drawn chevron, as the native one can't be inset from the edge */
+	appearance: none;
+	padding: 0.25rem 1.75em 0.25rem 0.375rem;
+	border: 1px solid var(--border);
+	border-radius: 0;
+	background: var(--bg)
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23a1a1aa' stroke-width='1.5'/%3E%3C/svg%3E")
+		no-repeat right 0.5em center / 0.75em;
+	color: var(--text);
+	font: inherit;
+	cursor: pointer;
+
+	@media (forced-colors: active) {
+		appearance: auto;
+		background-image: none;
+	}
 }
 
 a {

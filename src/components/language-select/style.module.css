@@ -12,10 +12,6 @@
 	select {
 		min-width: 0;
 		max-width: min(11rem, 100%);
-		padding: 0.125rem 0.25rem;
-		border: 1px solid var(--border);
-		background: var(--bg);
-		color: var(--text);
-		font: inherit;
+		padding-block: 0.125rem;
 	}
 }
