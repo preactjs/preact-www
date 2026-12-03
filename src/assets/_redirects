@@ -9,6 +9,7 @@
 /guide/extending-component      /guide/v8/extending-component
 /guide/unit-testing-with-enzyme /guide/v10/unit-testing-with-enzyme    302
 /guide/v11/unit-testing-with-enzyme /guide/v11/preact-testing-library 302
+/guide/v11/unit-testing-with-enzyme.md /guide/v11/preact-testing-library.md 302
 /guide/progressive-web-apps     /guide/v8/progressive-web-apps
 /guide/v10/tutorial             /tutorial
 /guide/v10/switching-to-preact  /guide/v10/getting-started#aliasing-react-to-preact

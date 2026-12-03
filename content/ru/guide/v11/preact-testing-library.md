@@ -7,7 +7,7 @@ description: Тестирование приложений Preact стало п�
 
 [Preact Testing Library](https://github.com/testing-library/preact-testing-library) — это легкая обёртка `preact/test-utils`. Она предоставляет набор методов запроса для доступа к отображаемому DOM аналогично тому, как пользователь находит элементы на странице. Такой подход позволяет писать тесты, не зависящие от деталей реализации. Следовательно, это упрощает поддержку тестов и делает их более устойчивыми при рефакторинге тестируемого компонента.
 
-В отличие от [Enzyme](/guide/v11/unit-testing-with-enzyme), библиотеку Preact Testing Library необходимо вызывать внутри среды DOM.
+В отличие от [Enzyme](/guide/v10/unit-testing-with-enzyme), библиотеку Preact Testing Library необходимо вызывать внутри среды DOM.
 
 ---
 

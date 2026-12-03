@@ -1,6 +1,6 @@
 /**
  * Serves the plain Markdown copy of a page (e.g. `/guide/v11/hooks.md`) to clients
- * that ask for it with `Accept: text/markdown`, and returns a plain 404 for missing
+ * that prefer it via `Accept: text/markdown`, and returns a plain 404 for missing
  * `.md` files rather than the HTML 404 page.
  *
  * @param {Request} request
@@ -20,18 +20,20 @@ export default async function markdown(request, context) {
 		});
 	}
 
-	const accept = request.headers.get('accept') || '';
-	if (/\btext\/markdown\b/i.test(accept)) {
+	if (prefersMarkdown(request.headers.get('accept') || '')) {
 		const path = url.pathname.replace(/\/$/, '');
-		const res = await fetch(new URL(`${path}.md`, url));
+		const res = await fetchMarkdown(new URL(`${path}.md`, url), request);
 
-		if (res.ok) {
-			return new Response(res.body, {
-				headers: {
-					'Content-Type': 'text/markdown; charset=utf-8',
-					Vary: 'Accept'
-				}
+		if (res && res.ok) {
+			const headers = new Headers({
+				'Content-Type': 'text/markdown; charset=utf-8',
+				Vary: 'Accept'
 			});
+			for (const name of ['cache-control', 'etag', 'last-modified']) {
+				const value = res.headers.get(name);
+				if (value) headers.set(name, value);
+			}
+			return new Response(res.body, { headers });
 		}
 	}
 
@@ -43,6 +45,49 @@ export default async function markdown(request, context) {
 		statusText: res.statusText,
 		headers
 	});
+}
+
+/**
+ * Whether `text/markdown` is acceptable and preferred at least as much as `text/html`
+ *
+ * @param {string} accept - The request's `Accept` header
+ * @returns {boolean}
+ */
+export function prefersMarkdown(accept) {
+	let markdown = 0;
+	let html = 0;
+
+	for (const part of accept.toLowerCase().split(',')) {
+		const [type, ...params] = part.split(';').map((s) => s.trim());
+		const qParam = params.find((p) => p.startsWith('q='));
+		const q = qParam ? Number(qParam.slice(2)) || 0 : 1;
+
+		if (type == 'text/markdown') markdown = Math.max(markdown, q);
+		else if (type == 'text/html') html = Math.max(html, q);
+	}
+
+	return markdown > 0 && markdown >= html;
+}
+
+/**
+ * Fetch the Markdown copy of a page, forwarding credentials for protected deploys
+ *
+ * @param {URL} url
+ * @param {Request} request
+ * @returns {Promise<Response | undefined>}
+ */
+async function fetchMarkdown(url, request) {
+	const headers = new Headers();
+	for (const name of ['authorization', 'cookie']) {
+		const value = request.headers.get(name);
+		if (value) headers.set(name, value);
+	}
+
+	try {
+		return await fetch(url, { headers });
+	} catch {
+		// Fall back to serving the HTML page
+	}
 }
 
 export const config = {

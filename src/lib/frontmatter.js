@@ -1,5 +1,6 @@
 import yaml from 'yaml';
 import { getMarkdownPath } from './content.js';
+import { allRoutes } from '../route-config.js';
 
 export const SITE_ORIGIN = 'https://preactjs.com';
 
@@ -54,6 +55,14 @@ export function cleanReplComments(content) {
 		.trim();
 }
 
+// Fenced code block of any indent, using ``` or ~~~
+const FENCE_REG = /^([ \t]*)(`{3,}|~{3,})[^\n]*\n[\s\S]*?\n[ \t]*\2[ \t]*$/gm;
+
+// Code (fenced blocks & inline spans), which must be left untouched, or a root-relative link,
+// either inline (with an optional title) or reference-style
+const CODE_OR_LINK_REG =
+	/(^([ \t]*)(`{3,}|~{3,})[^\n]*\n[\s\S]*?\n[ \t]*\3[ \t]*$|`[^`\n]+`)|\]\((\/(?!\/)[^)\s]*)(\s+"[^"]*")?\)|^(\[[^\]]+\]:[ \t]*)(\/(?!\/)\S*)/gm;
+
 /**
  * Replace `<tab-group>` wrappers with a bold label above each tabbed code block,
  * so the tabs don't become a run of unlabelled code blocks
@@ -62,14 +71,16 @@ export function cleanReplComments(content) {
  */
 export function convertTabGroups(content) {
 	return content.replace(
-		/<tab-group tabstring="([^"]*)">\s*([\s\S]*?)\s*<\/tab-group>/g,
+		/<tab-group tabstring="([^"]*)">[ \t]*\n([\s\S]*?)<\/tab-group>/g,
 		(_, tabstring, inner) => {
 			const labels = tabstring.split(',').map((label) => label.trim());
 			let i = 0;
-			return inner.replace(
-				/^```[^\n]*\n[\s\S]*?^```$/gm,
-				(block) => `**${labels[i++]}**\n\n${block}`
-			);
+			return inner
+				.replace(FENCE_REG, (block, indent) => {
+					const label = labels[i++];
+					return label ? `${indent}**${label}**\n\n${block}` : block;
+				})
+				.replace(/^\s*\n|\n\s*$/g, '');
 		}
 	);
 }
@@ -85,34 +96,26 @@ function resolveSiteLink(href) {
 	const pagePath = path.length > 1 ? path.replace(/\/$/, '') : path;
 	const markdownPath =
 		!suffix.startsWith('?') &&
-		!/\.[a-z0-9]+$/i.test(pagePath) &&
+		allRoutes.includes(pagePath) &&
 		getMarkdownPath(pagePath);
 
 	return SITE_ORIGIN + (markdownPath ? markdownPath + suffix : href);
 }
 
 /**
- * Rewrite root-relative Markdown links (inline & reference-style) outside of code blocks
+ * Rewrite root-relative Markdown links (inline & reference-style) outside of code
  * @param {string} content - Markdown content
  * @returns {string}
  */
 export function absolutizeLinks(content) {
-	return content
-		.split(/(^```[^\n]*\n[\s\S]*?^```$)/m)
-		.map((part, i) =>
-			i % 2
-				? part
-				: part
-						.replace(
-							/\]\((\/[^)\s]*)\)/g,
-							(_, href) => `](${resolveSiteLink(href)})`
-						)
-						.replace(
-							/^(\[[^\]]+\]:\s*)(\/\S*)/gm,
-							(_, label, href) => label + resolveSiteLink(href)
-						)
-		)
-		.join('');
+	return content.replace(
+		CODE_OR_LINK_REG,
+		(match, code, _indent, _fence, href, title = '', label, refHref) => {
+			if (code) return match;
+			if (href) return `](${resolveSiteLink(href)}${title})`;
+			return label + resolveSiteLink(refHref);
+		}
+	);
 }
 
 /**
