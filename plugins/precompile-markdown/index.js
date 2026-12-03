@@ -34,12 +34,12 @@ function getImageSize(href) {
 	}
 
 	// PNG: dimensions are stored in the IHDR chunk
-	if (buf.readUInt32BE(0) === 0x89504e47) {
+	if (buf.length >= 24 && buf.readUInt32BE(0) === 0x89504e47) {
 		return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
 	}
 
 	// JPEG: dimensions are stored in the first start-of-frame segment
-	if (buf.readUInt16BE(0) === 0xffd8) {
+	if (buf.length >= 4 && buf.readUInt16BE(0) === 0xffd8) {
 		for (let i = 2; i + 9 < buf.length; i += 2 + buf.readUInt16BE(i + 2)) {
 			const marker = buf.readUInt16BE(i);
 			if (

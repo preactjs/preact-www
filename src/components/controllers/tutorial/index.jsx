@@ -63,7 +63,8 @@ export function Tutorial({ html, meta }) {
 			setEditorCode(meta.tutorial.initial);
 			setRunnerCode(meta.tutorial.initial);
 			solutionCtx.setSolved(false);
-			content.current.scrollTo(0, 0);
+			// Leave the scroll position alone when linking to a heading in the step
+			if (!location.hash) content.current.scrollTo(0, 0);
 		}
 	}, [meta.tutorial?.initial]);
 
