@@ -22,7 +22,7 @@ Preact is packaged to be used directly in the browser, and doesn't require any b
 
 ```html
 <script type="module">
-	import { h, render } from 'https://esm.sh/preact';
+	import { h, render } from 'https://esm.sh/preact@11.2.0';
 
 	// Create your app
 	const app = h('h1', null, 'Hello World!');
@@ -41,8 +41,8 @@ Writing raw `h` or `createElement` calls can be tedious. JSX has the advantage o
 
 ```html
 <script type="module">
-	import { h, render } from 'https://esm.sh/preact';
-	import htm from 'https://esm.sh/htm';
+	import { h, render } from 'https://esm.sh/preact@11.2.0';
+	import htm from 'https://esm.sh/htm@3.1.1';
 
 	// Initialize htm with Preact
 	const html = htm.bind(h);
@@ -54,10 +54,6 @@ Writing raw `h` or `createElement` calls can be tedious. JSX has the advantage o
 	render(html`<${App} name="World" />`, document.body);
 </script>
 ```
-
-> **Tip:** HTM also provides a convenient single-import Preact version:
->
-> `import { html, render } from 'https://esm.sh/htm/preact/standalone'`
 
 For a more scalable solution, see [Import Maps -- Basic Usage](/guide/v11/no-build-workflows#basic-usage), and for more information on HTM, check out its [documentation][htm].
 
@@ -110,7 +106,7 @@ If you already have an existing tooling pipeline set up, it's very likely that t
 
 ### Setting up JSX
 
-To transpile JSX, you need a Babel plugin that converts it to valid JavaScript code. The one we all use is [@babel/plugin-transform-react-jsx](https://babeljs.io/docs/en/babel-plugin-transform-react-jsx). Once installed, you need to specify the function for JSX that should be used:
+To transpile JSX, you need a Babel plugin that converts it to valid JavaScript code. The one we all use is [@babel/plugin-transform-react-jsx](https://babeljs.io/docs/en/babel-plugin-transform-react-jsx). Once installed, you need to point it at Preact's JSX runtime:
 
 ```json
 {
@@ -118,13 +114,15 @@ To transpile JSX, you need a Babel plugin that converts it to valid JavaScript c
 		[
 			"@babel/plugin-transform-react-jsx",
 			{
-				"pragma": "h",
-				"pragmaFrag": "Fragment"
+				"runtime": "automatic",
+				"importSource": "preact"
 			}
 		]
 	]
 }
 ```
+
+> **Note:** If you'd rather use the classic transform, set `"runtime": "classic"`, `"pragma": "h"` and `"pragmaFrag": "Fragment"` instead. You'll then need to import `h` (and `Fragment`, if used) from `preact` in every file that contains JSX.
 
 > [Babel](https://babeljs.io/) has some of the best documentation out there. We highly recommend checking it out for questions surrounding Babel and how to set it up.
 
@@ -132,7 +130,7 @@ To transpile JSX, you need a Babel plugin that converts it to valid JavaScript c
 
 At some point, you'll probably want to make use of the vast React ecosystem. Libraries and Components originally written for React work seamlessly with our compatibility layer. To make use of it, we need to point all `react` and `react-dom` imports to Preact. This step is called _aliasing._
 
-> **Note:** If you're using Vite (via `@preact/preset-vite`), Preact CLI, or WMR, these aliases are automatically handled for you by default.
+> **Note:** If you're using Vite (via `@preact/preset-vite`), these aliases are automatically handled for you by default.
 
 #### Aliasing in Webpack
 
@@ -192,7 +190,7 @@ The plugin will need to be placed before your [@rollup/plugin-node-resolve](http
 ```js
 import alias from '@rollup/plugin-alias';
 
-module.exports = {
+export default {
 	plugins: [
 		alias({
 			entries: [
@@ -233,7 +231,6 @@ following configuration to your `tsconfig.json` (or `jsconfig.json`):
   "compilerOptions": {
     ...
     "skipLibCheck": true,
-    "baseUrl": "./",
     "paths": {
       "react": ["./node_modules/preact/compat/"],
       "react/jsx-runtime": ["./node_modules/preact/jsx-runtime"],
@@ -256,11 +253,11 @@ errors. By setting `skipLibCheck`, you can tell TS that it doesn't need to do a 
 <script type="importmap">
 	{
 		"imports": {
-			"preact": "https://esm.sh/preact@10.23.1",
-			"preact/": "https://esm.sh/preact@10.23.1/",
-			"react": "https://esm.sh/preact@10.23.1/compat",
-			"react/": "https://esm.sh/preact@10.23.1/compat/",
-			"react-dom": "https://esm.sh/preact@10.23.1/compat"
+			"preact": "https://esm.sh/preact@11.2.0",
+			"preact/": "https://esm.sh/preact@11.2.0/",
+			"react": "https://esm.sh/preact@11.2.0/compat",
+			"react/": "https://esm.sh/preact@11.2.0/compat/",
+			"react-dom": "https://esm.sh/preact@11.2.0/compat"
 		}
 	}
 </script>

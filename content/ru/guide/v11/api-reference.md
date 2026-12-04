@@ -191,7 +191,7 @@ const MyContext = createContext(defaultValue);
 
 ### createRef
 
-`createRef(initialValue)`
+`createRef()`
 
 Создаёт новый объект Ref, который служит стабильным локальным значением, сохраняющимся между рендерами.  
 Может использоваться для хранения ссылок на DOM-элементы, экземпляры компонентов или любые произвольные значения.
@@ -204,9 +204,13 @@ const MyContext = createContext(defaultValue);
 import { createRef, Component } from 'preact';
 
 class MyComponent extends Component {
-	inputRef = createRef(null);
+	inputRef = createRef();
 
 	// ...
+
+	render() {
+		return <input ref={inputRef} />;
+	}
 }
 ```
 
@@ -660,7 +664,7 @@ jsx('div', { id: 'foo', children: 'Привет!' });
 
 ## preact/test-utils
 
-Коллекция утилит для облегчения тестирования компонентов Preact. Обычно они используются библиотеками для тестирования, такими как [`enzyme`](/guide/v11/unit-testing-with-enzyme) или [`@testing-library/preact`](/guide/v11/preact-testing-library), а не напрямую пользователями.
+Коллекция утилит для облегчения тестирования компонентов Preact. Обычно они используются библиотеками для тестирования, такими как [`enzyme`](/guide/v10/unit-testing-with-enzyme) или [`@testing-library/preact`](/guide/v11/preact-testing-library), а не напрямую пользователями.
 
 ### setupRerender
 

@@ -24,15 +24,14 @@ Standard browser events work very similarly to how events work in React, with a 
 - events don't bubble up through `<Portal>` components
 - standard `onInput` should be used instead of React's `onChange` for form inputs (**only if `preact/compat` is not used**)
 - standard `onDblClick` should be used instead of React's `onDoubleClick` (**only if `preact/compat` is not used**)
-- `onSearch` should generally be used for `<input type="search">`, since the clear "x" button does not fire `onInput` in IE11
 
-Another notable difference is that Preact follows the DOM specification more closely. Custom elements are supported like any other element, and custom events are supported with case-sensitive names (as they are in the DOM).
+Another notable difference is that Preact follows the DOM specification more closely. Custom elements are supported like any other element, and custom events are supported too: an `on*` prop whose first letter after `on` is lowercase keeps its casing (`onionChange` listens for `"ionChange"`), while one starting with an uppercase letter is lowercased (`onTabChange` listens for `"tabchange"`). See [Triggering custom events](/guide/v11/web-components#triggering-custom-events) for more details.
 
 ## Version Compatibility
 
 For both preact and [preact/compat], version compatibility is measured against the _current_ and _previous_ major releases of React. When new features are announced by the React team, they may be added to Preact's core if it makes sense given the [Project Goals]. This is a fairly democratic process, constantly evolving through discussion and decisions made in the open, using issues and pull requests.
 
-> Thus, the website and documentation reflect React `15.x` through `17.x`, with some `18.x` and `19.x` additions, when discussing compatibility or making comparisons.
+> Thus, the website and documentation reflect React `18.x` and `19.x` when discussing compatibility or making comparisons.
 
 ## Debug messages and errors
 
@@ -148,6 +147,32 @@ expect(input.value).toBe('anything');
 ```
 
 When rendering to a string (e.g. with `preact-render-to-string`) the `value` attribute is emitted, as that is the only way to convey the value in static HTML.
+
+### Numeric `style` values aren't suffixed with `px`
+
+React automatically appends `px` to numeric values for most style properties. Preact applies style values as-written, so you'll need to include the unit yourself:
+
+```jsx
+// React
+<div style={{ height: 500 }} />
+
+// Preact
+<div style={{ height: '500px' }} />
+```
+
+If you're using [preact/compat], numeric values are suffixed with `px` just like in React.
+
+### Use default parameters instead of `defaultProps`
+
+Preact does not apply `defaultProps`. In function components, you can use default parameter values instead:
+
+```jsx
+function Greeting({ name = 'World' }) {
+	return <h1>Hello, {name}!</h1>;
+}
+```
+
+If you're using [preact/compat], `defaultProps` are applied to both class and function components.
 
 ### JSX Constructor
 

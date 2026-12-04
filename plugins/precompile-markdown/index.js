@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { marked } from 'marked';
 import dedent from 'dedent';
 import Prism from 'prismjs';
@@ -11,6 +13,48 @@ import { generateHeadingId } from '../../src/lib/generate-heading-id.js';
 // Prism will always load `markup`, `css`, `clike` and `javascript` by default.
 // Any additional languages we need should be loaded here
 loadLanguages(['typescript', 'tsx', 'json', 'bash', 'diff']);
+
+const assetsDir = fileURLToPath(new URL('../../src/assets', import.meta.url));
+
+/**
+ * Read the intrinsic size of a local PNG or JPEG, so the image can reserve its
+ * space before it loads (avoiding layout shifts & misplaced anchor scrolls)
+ *
+ * @param {string} href
+ * @returns {{ width: number, height: number } | undefined}
+ */
+function getImageSize(href) {
+	if (!href.startsWith('/')) return;
+
+	let buf;
+	try {
+		buf = fs.readFileSync(assetsDir + href);
+	} catch {
+		return;
+	}
+
+	// PNG: dimensions are stored in the IHDR chunk
+	if (buf.length >= 24 && buf.readUInt32BE(0) === 0x89504e47) {
+		return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+	}
+
+	// JPEG: dimensions are stored in the first start-of-frame segment
+	if (buf.length >= 4 && buf.readUInt16BE(0) === 0xffd8) {
+		for (let i = 2; i + 9 < buf.length; i += 2 + buf.readUInt16BE(i + 2)) {
+			const marker = buf.readUInt16BE(i);
+			if (
+				marker >= 0xffc0 &&
+				marker <= 0xffcf &&
+				![0xffc4, 0xffc8, 0xffcc].includes(marker)
+			) {
+				return {
+					width: buf.readUInt16BE(i + 7),
+					height: buf.readUInt16BE(i + 5)
+				};
+			}
+		}
+	}
+}
 
 /**
  * @param {string} content
@@ -104,7 +148,11 @@ marked.use({
 			return `<a href="${href}">${text}</a>`;
 		},
 		image({ href, text }) {
-			return `<img loading="lazy" decoding="async" src="${href}" alt="${text}" />`;
+			const size = getImageSize(href);
+			const dimensions = size
+				? ` width="${size.width}" height="${size.height}"`
+				: '';
+			return `<img loading="lazy" decoding="async" src="${href}" alt="${text}"${dimensions} />`;
 		},
 		code({ text, lang }) {
 			const [code, source, runInRepl] = processRepl(text.trim());

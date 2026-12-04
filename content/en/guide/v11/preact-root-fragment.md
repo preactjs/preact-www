@@ -1,11 +1,11 @@
 ---
 title: preact-root-fragment
-description: A standalone Preact 10+ implementation of the deprecated `replaceNode` parameter from Preact 10
+description: A standalone implementation of the `replaceNode` parameter that was removed in Preact 11
 ---
 
 # preact-root-fragment
 
-preact-root-fragment is a standalone and more flexible Preact 10+ implementation of the deprecated `replaceNode` parameter from Preact 10.
+preact-root-fragment is a standalone and more flexible implementation of the `replaceNode` parameter from Preact 10, which was removed in Preact 11.
 
 It provides a way to render or hydrate a Preact tree using a subset of the children within the parent element passed to render():
 
@@ -64,7 +64,7 @@ createRootFragment(parent: ContainerNode, children: ContainerNode | ContainerNod
 
 Calling this function with a parent DOM element and one or more child elements returns a "Persistent Fragment". A persistent fragment is a fake DOM element, which pretends to contain the provided children while keeping them in their existing real parent element. It can be passed to `render()` or `hydrate()` instead of the `parent` argument.
 
-Using the previous example, we can change the deprecated `replaceNode` usage out for `createRootFragment`:
+Using the previous example, we can change the `replaceNode` usage out for `createRootFragment`:
 
 ```jsx
 import { createRootFragment } from 'preact-root-fragment';

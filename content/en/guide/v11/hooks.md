@@ -306,20 +306,20 @@ To mutate a ref that is passed into a child component we can use the `useImperat
 import { render } from 'preact';
 import { useRef, useImperativeHandle, useState } from 'preact/hooks';
 // --repl-before
-function MyInput({ inputRef }) {
-	const ref = useRef(null);
-	useImperativeHandle(inputRef, () => {
+function MyInput({ ref }) {
+	const inputRef = useRef(null);
+	useImperativeHandle(ref, () => {
 		return {
 			// Only expose `.focus()`, don't give direct access to the DOM node
 			focus() {
-				ref.current.focus();
+				inputRef.current.focus();
 			}
 		};
 	}, []);
 
 	return (
 		<label>
-			Name: <input ref={ref} />
+			Name: <input ref={inputRef} />
 		</label>
 	);
 }
@@ -333,7 +333,7 @@ function App() {
 
 	return (
 		<div>
-			<MyInput inputRef={inputRef} />
+			<MyInput ref={inputRef} />
 			<button onClick={handleClick}>Click To Edit</button>
 		</div>
 	);
@@ -512,24 +512,24 @@ This hook will generate a unique identifier for each invocation and guarantees t
 A full usage example may look like this:
 
 ```jsx
-const App = props => {
-  const mainId = useId();
-  const inputId = useId();
+const App = (props) => {
+	const mainId = useId();
+	const inputId = useId();
 
-  useLayoutEffect(() => {
-    document.getElementById(inputId).focus()
-  }, [])
+	useLayoutEffect(() => {
+		document.getElementById(inputId).focus();
+	}, []);
 
-  // Display an input with a unique ID.
-  return (
-    <main id={mainId}>
-      <input id={inputId}>
-    </main>
-  )
+	// Display an input with a unique ID.
+	return (
+		<main id={mainId}>
+			<input id={inputId} />
+		</main>
+	);
 };
 ```
 
-> This hook was introduced with Preact 10.11.0 and needs preact-render-to-string 5.2.4.
+> When rendering on the server, make sure your version of `preact-render-to-string` is compatible with Preact 11. See [Ecosystem compatibility](/guide/v11/upgrade-guide#ecosystem-compatibility).
 
 ### useDebugValue
 
@@ -689,7 +689,7 @@ function asyncData(cacheKey) {
 Wraps a function to give it a stable reference across renders, while still allowing it to access the latest values of any variables it uses, and also can be ommitted from the dependency array of `useEffect` without linting errors, if you're using a linter that enforces the rules of hooks.
 
 ```jsx
-import { useState } from 'preact/hooks';
+import { useState, useEffect } from 'preact/hooks';
 import { useEffectEvent } from 'preact/compat';
 
 function App() {

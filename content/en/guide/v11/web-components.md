@@ -77,15 +77,18 @@ function Foo() {
 
 ### Triggering custom events
 
-Preact normalizes the casing of standard built-in DOM Events, which are normally case-sensitive. This is the reason it's possible to pass an `onChange` prop to `<input>`, despite the actual event name being `"change"`. Custom Elements often fire custom events as part of their public API, however there is no way to know what custom events might be fired. In order to ensure Custom Elements are seamlessly supported in Preact, unrecognized event handler props passed to a DOM Element are registered using their casing exactly as specified.
+Preact normalizes the casing of standard built-in DOM Events, which are normally case-sensitive. This is the reason it's possible to pass an `onChange` prop to `<input>`, despite the actual event name being `"change"`. Custom Elements often fire custom events as part of their public API, so Preact uses a simple rule to work out the event name from an `on*` prop:
+
+- If the first letter after `on` is uppercase, the event name is lowercased: `onTabChange` listens for `"tabchange"`
+- If the first letter after `on` is lowercase, the event name keeps its casing exactly as written: `onionChange` listens for `"ionChange"`
 
 ```jsx
 // Built-in DOM event: listens for a "click" event
 <input onClick={() => console.log('click')} />
 
-// Custom Element: listens for "TabChange" event (case-sensitive!)
+// Custom Element: listens for a "tabchange" event (lower-cased)
 <tab-bar onTabChange={() => console.log('tab change')} />
 
-// Corrected: listens for "tabchange" event (lower-case)
-<tab-bar ontabchange={() => console.log('tab change')} />
+// Custom Element: listens for an "ionChange" event (casing preserved)
+<ion-input onionChange={() => console.log('ion change')} />
 ```
