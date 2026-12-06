@@ -255,33 +255,40 @@ Now when we use `Input` it will know about properties like `value`, ...
 
 ## Typing events
 
-Preact emits regular DOM events. As long as your TypeScript project includes the `dom` library (set it in `tsconfig.json`), you have access to all event types that are available in your current configuration.
+Preact emits regular DOM events. As long as your TypeScript project includes the `dom` library (set it in `tsconfig.json`), you have access to all standard DOM event types, as well as Preact's `TargetedEvent` helpers (`TargetedEvent`, `TargetedMouseEvent`, `TargetedInputEvent`, `TargetedKeyboardEvent`, etc.) and `*EventHandler` function types (`MouseEventHandler`, `InputEventHandler`, etc.) exported from `'preact'`.
+
+Unlike standard DOM event types where `event.currentTarget` is typed generically as `EventTarget | null`, Preact's `Targeted*Event<Target>` and `*EventHandler<Target>` types narrow `event.currentTarget` to the element type passed as `Target`:
 
 ```tsx
-import type { TargetedMouseEvent } from 'preact';
+import type { InputEventHandler, TargetedMouseEvent } from 'preact';
 
-export class Button extends Component {
-	handleClick(event: TargetedMouseEvent<HTMLButtonElement>) {
+export function FormControls() {
+	function handleClick(event: TargetedMouseEvent<HTMLButtonElement>) {
 		alert(event.currentTarget.tagName); // Alerts BUTTON
 	}
 
-	render() {
-		return <button onClick={this.handleClick}>{this.props.children}</button>;
-	}
+	const handleInput: InputEventHandler<HTMLInputElement> = (event) => {
+		console.log(event.currentTarget.value); // Typed as HTMLInputElement
+	};
+
+	return (
+		<>
+			<input onInput={handleInput} />
+			<button onClick={handleClick}>Submit</button>
+		</>
+	);
 }
 ```
 
-If you prefer inline functions, you can forgo explicitly typing the current event target as it is inferred from the JSX element:
+If you prefer inline handlers, you can omit explicit parameter annotations because `event` and `event.currentTarget` are inferred from the JSX element:
 
 ```tsx
-export class Button extends Component {
-	render() {
-		return (
-			<button onClick={(event) => alert(event.currentTarget.tagName)}>
-				{this.props.children}
-			</button>
-		);
-	}
+export function Button({ children }) {
+	return (
+		<button onClick={(event) => alert(event.currentTarget.tagName)}>
+			{children}
+		</button>
+	);
 }
 ```
 
