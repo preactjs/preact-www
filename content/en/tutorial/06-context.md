@@ -145,6 +145,8 @@ function Login() {
 }
 ```
 
+Each time `App` renders, a plain object literal would create a new object. Passing that new object to the provider tells Preact the context value changed, even if `user` is the same. Here, [`useMemo()`](/guide/v11/hooks#usememo) reuses the same `auth` object until `user` changes. The `setUser` function from `useState()` already stays the same.
+
 ### Nested context
 
 Context has a hidden superpower that becomes quite useful in large applications:
