@@ -33,6 +33,10 @@ For both preact and [preact/compat], version compatibility is measured against t
 
 > Thus, the website and documentation reflect React `18.x` and `19.x` when discussing compatibility or making comparisons.
 
+## Hydration
+
+Like React's [`hydrateRoot()`](https://react.dev/reference/react-dom/client/hydrateRoot), Preact's [`hydrate()`](/guide/v11/api-reference#hydrate) attaches to server-rendered HTML. Make the first client render match the server output instead of relying on hydration to fix mismatches. For example, an element can keep a server-rendered attribute even when its text is corrected.
+
 ## Debug messages and errors
 
 Our flexible architecture allows addons to enhance the Preact experience in any way they want. One of those addons is `preact/debug` which adds [helpful warnings and errors](/guide/v11/debugging) and attaches the [Preact Developer Tools](https://preactjs.github.io/preact-devtools/) browser extension, if installed. Those guide you when developing Preact applications and make it a lot easier to inspect what's going on. You can enable them by adding the relevant import statement:
