@@ -541,6 +541,22 @@ function Counter({ initialCount = 0 }) {
 
 The only annotation needed is in the reducer function itself. The `useReducer` types also ensure that the return value of the reducer function is of type `StateType`.
 
+## Typing signals
+
+TypeScript can infer a signal's value type from its initial value: `signal(0)` holds a number. If the initial value is only one of the types you want to store, pass the full type as a type argument. For example, with strict null checking, `signal(null)` alone only accepts `null`.
+
+```ts
+import { signal } from '@preact/signals';
+
+type User = { name: string };
+
+const selectedUser = signal<User | null>(null);
+selectedUser.value = { name: 'Ada' };
+selectedUser.value = null;
+```
+
+The same type argument works for `useSignal<User | null>(null)` inside a component. See the [Signals guide](/guide/v11/signals/) for more on reading and updating signals.
+
 ## Extending built-in JSX types
 
 You may have [custom elements](/guide/v11/web-components) that you'd like to use in JSX, or you may wish to add additional attributes to all or some HTML elements to work with a particular library. To do this, you will need to use "Module augmentation" to extend and/or alter the types that Preact provides.
