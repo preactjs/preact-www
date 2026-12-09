@@ -498,6 +498,10 @@ To enable this optimization, pass the signal into JSX instead of accessing its `
 
 A similar rendering optimization is also supported when passing signals as props on DOM elements.
 
+#### Skipping an unrelated parent render
+
+A child component that reads a signal’s `.value` can skip a render when its parent updates but the child’s props stay the same. For example, a counter label can skip an update to its parent’s unrelated state, then render when the counter signal or the label’s props change. This is different from passing the signal directly to JSX, where the signal can update the DOM without rendering the component.
+
 ## Models
 
 Models provide a structured way to build reactive state containers that encapsulate signals, computed values, effects, and actions. They offer a clean pattern for organizing complex state logic while ensuring automatic cleanup and batched updates.
