@@ -80,7 +80,6 @@ TypeScript включает в себя полноценный JSX-компил�
   "compilerOptions": {
     ...
     "skipLibCheck": true,
-    "baseUrl": "./",
     "paths": {
       "react": ["./node_modules/preact/compat/"],
       "react/jsx-runtime": ["./node_modules/preact/jsx-runtime"],
@@ -240,9 +239,9 @@ function MyHeadingComponent({ children }: MyHeadingComponentProps) {
 ```tsx
 import { InputHTMLAttributes } from 'preact';
 
-interface InputProperties extends InputHTMLAttributes {
+type InputProperties = InputHTMLAttributes & {
 	mySpecialProp: any;
-}
+};
 
 const Input = (props: InputProperties) => <input {...props} />;
 ```
@@ -333,10 +332,7 @@ function App() {
 	return (
 		<AppContext.Provider
 			value={{
-<!-- prettier-ignore-start -->
-	 //    ~~~~~
-	 // 💥 Ошибка: `theme` не определена
-<!-- prettier-ignore-end -->
+				// 💥 Ошибка: `theme` не определена
 				lang: 'de',
 				authenticated: true
 			}}
@@ -357,8 +353,8 @@ function App() {
 	return (
 		<AppContext.Provider
 			value={{
-				lang: 'de',
-				...appContextDefault
+				...appContextDefault,
+				lang: 'de'
 			}}
 		>
 			<ComponentThatUsesAppContext />
@@ -371,23 +367,24 @@ function App() {
 
 ```tsx
 interface AppContextValues {
-  authenticated: boolean;
-  lang: string;
-  theme: string;
+	authenticated: boolean;
+	lang: string;
+	theme: string;
 }
 
 const AppContext = createContext<Partial<AppContextValues>>({});
 
 function App() {
-  return (
-    <AppContext.Provider
-      value={{
-        lang: "de"
-      }}
-    >
-      <ComponentThatUsesAppContext />
-    </AppContext.Provider>
-  );
+	return (
+		<AppContext.Provider
+			value={{
+				lang: 'de'
+			}}
+		>
+			<ComponentThatUsesAppContext />
+		</AppContext.Provider>
+	);
+}
 ```
 
 Все значения становятся необязательными, поэтому при их использовании необходимо выполнять проверки на ноль.
@@ -608,13 +605,13 @@ declare module 'preact' {
 export {};
 ```
 
-Однако в настоящее время есть 5 специальных элементов (`<a>`, `<area>`, `<img>`, `<input>` и `<select>`), которые требуют немного иного подхода: в отличие от других элементов, их интерфейсы имеют префикс `Partial`..., поэтому вам нужно убедиться, что ваши интерфейсы соответствуют этому шаблону:
+Однако в настоящее время есть 5 специальных элементов (`<a>`, `<area>`, `<img>`, `<input>` и `<select>`), которые требуют немного иного подхода: в отличие от других элементов, их интерфейсы имеют префикс `Partial`..., поэтому вам нужно убедиться, что ваши интерфейсы соответствуют этому шаблону, включая их параметр типа `T`:
 
 ```ts
 // global.d.ts
 
 declare module 'preact' {
-	interface PartialAnchorHTMLAttributes {
+	interface PartialAnchorHTMLAttributes<T extends EventTarget> {
 		custom?: string | undefined;
 	}
 }
