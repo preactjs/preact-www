@@ -95,7 +95,15 @@ render(<Clock />, document.getElementById('app'));
 
 Вот наглядный обзор того, как они соотносятся друг с другом (первоначально опубликован в [твите](https://web.archive.org/web/20191118010106/https://twitter.com/dan_abramov/status/981712092611989509) Дэном Абрамовым):
 
-![Диаграмма методов жизненного цикла компонентов](/guide/components-lifecycle-diagram.png)
+![Диаграмма жизненного цикла компонента, показывающая, какие методы вызываются при монтировании, обновлении и размонтировании компонента](/guide/components-lifecycle-diagram.png)
+
+Если кратко, методы вызываются в следующем порядке:
+
+1. **Монтирование:** `constructor()` → `getDerivedStateFromProps()` → `render()` → `componentDidMount()`
+2. **Обновление:** `getDerivedStateFromProps()` → `shouldComponentUpdate()` → `render()` → `getSnapshotBeforeUpdate()` → `componentDidUpdate()`
+3. **Размонтирование:** `componentWillUnmount()`
+
+Если они определены, устаревшие методы выполняются следующим образом: `componentWillMount()` — непосредственно перед первым `render()`, `componentWillReceiveProps()` — непосредственно перед `shouldComponentUpdate()`, а `componentWillUpdate()` — непосредственно перед `render()` при обновлениях. `componentWillMount()` и `componentWillReceiveProps()` пропускаются, если компонент определяет `getDerivedStateFromProps()`.
 
 ### Error Boundaries (Границы ошибок или предохранители)
 
