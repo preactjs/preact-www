@@ -1,11 +1,11 @@
 ---
 title: preact-root-fragment
-description: Независимая реализация параметра `replaceNode` (устаревшего в Preact 10) для Preact 10+
+description: Независимая реализация параметра `replaceNode`, удалённого в Preact 11
 ---
 
 # preact-root-fragment
 
-preact-root-fragment — это независимая и более гибкая реализация параметра `replaceNode` (устаревшего в Preact 10) для Preact 10+.
+preact-root-fragment — это независимая и более гибкая реализация параметра `replaceNode` из Preact 10, который был удалён в Preact 11.
 
 Она предоставляет способ рендеринга или гидратации дерева Preact с использованием подмножества дочерних элементов внутри родительского элемента, переданного в `render()`:
 
@@ -64,7 +64,7 @@ createRootFragment(parent: ContainerNode, children: ContainerNode | ContainerNod
 
 Вызов этой функции с родительским DOM-элементом и одним или несколькими дочерними элементами возвращает «Фрагмент с сохранением состояния». Это фальшивый DOM-элемент, который притворяется, что содержит предоставленные дочерние элементы, сохраняя их в их существующем реальном родительском элементе. Его можно передать в `render()` или `hydrate()` вместо аргумента `parent`.
 
-Используя предыдущий пример, мы можем заменить устаревшее использование `replaceNode` на `createRootFragment`:
+Используя предыдущий пример, мы можем заменить использование `replaceNode` на `createRootFragment`:
 
 ```jsx
 import { createRootFragment } from 'preact-root-fragment';

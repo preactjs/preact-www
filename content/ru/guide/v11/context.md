@@ -204,7 +204,7 @@ render(<App />, document.getElementById('app'));
 
 ```jsx
 // --repl
-import { render } from 'preact';
+import { render, Component } from 'preact';
 
 const SomeOtherComponent = (props) => props.children;
 // --repl-before

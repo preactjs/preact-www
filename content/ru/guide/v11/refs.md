@@ -22,7 +22,7 @@ description: Рефы — это способ создания стабильн�
 <tab-group tabstring="Classes, Hooks">
 
 ```jsx
-import { createRef } from 'preact';
+import { Component, createRef } from 'preact';
 
 class MyComponent extends Component {
 	countRef = createRef();
@@ -36,7 +36,7 @@ class MyComponent extends Component {
 import { useRef } from 'preact/hooks';
 
 function MyComponent() {
-	const countRef = useRef();
+	const countRef = useRef(0);
 	const inputRef = useRef(null);
 
 	// ...
@@ -149,6 +149,35 @@ render(<MyInput />, document.getElementById('app'));
 > Если предоставленный колбэк рефа нестабилен (например, определённый инлайн, как показано выше) и _не_ возвращает функцию очистки, **он будет вызываться дважды** при каждом повторном рендере: сначала с `null`, а затем с фактической ссылкой. Это распространённая проблема, и API `createRef`/`useRef` немного упрощают это, заставляя пользователя проверять, определено ли `ref.current`.
 >
 > Сравнительно стабильной функцией может быть метод экземпляра классового компонента, функция, определённая вне компонента, или функция, созданная с помощью `useCallback`, например.
+
+### Передача рефов компонентам
+
+В Preact 11 `ref` передаётся вашим компонентам так же, как любой другой проп. Это значит, что вы можете передать реф конкретному DOM-узлу внутри вашего компонента, не прибегая к `forwardRef` из `preact/compat`:
+
+```jsx
+// --repl
+import { render } from 'preact';
+import { useRef } from 'preact/hooks';
+// --repl-before
+function FancyInput({ ref, ...props }) {
+	return <input ref={ref} class="fancy-input" {...props} />;
+}
+
+function App() {
+	const inputRef = useRef(null);
+
+	return (
+		<div>
+			<FancyInput ref={inputRef} placeholder="Type here..." />
+			<button onClick={() => inputRef.current.focus()}>Focus input</button>
+		</div>
+	);
+}
+// --repl-after
+render(<App />, document.getElementById('app'));
+```
+
+> **Примечание:** При использовании `preact/compat` рефы не передаются в классовые компоненты, что соответствует поведению React. Подробнее см. в [руководстве по обновлению](/guide/v11/upgrade-guide#рефы-пересылаются-по-умолчанию).
 
 ## Использование рефов для хранения локальных значений
 

@@ -266,7 +266,7 @@ const onClick = useCallback(() => console.log(a, b), [a, b]);
 
 **Рефы** — это стабильные, локальные значения, которые сохраняются между перерисовками, но не вызывают их сами по себе. См. [Рефы](/guide/v11/refs) для получения дополнительной информации и примеров.
 
-## useRef
+### useRef
 
 Для получения стабильной ссылки на узел DOM или значение, которое сохраняется между перерисовками, мы можем использовать хук `useRef`. Он работает аналогично [createRef](/guide/v11/refs#создание-рефа).
 
@@ -304,20 +304,20 @@ render(<Foo />, document.getElementById('app'));
 import { render } from 'preact';
 import { useRef, useImperativeHandle, useState } from 'preact/hooks';
 // --repl-before
-function MyInput({ inputRef }) {
-	const ref = useRef(null);
-	useImperativeHandle(inputRef, () => {
+function MyInput({ ref }) {
+	const inputRef = useRef(null);
+	useImperativeHandle(ref, () => {
 		return {
 			// Раскрываем только метод `.focus()`, не предоставляя прямого доступа к узлу DOM
 			focus() {
-				ref.current.focus();
+				inputRef.current.focus();
 			}
 		};
 	}, []);
 
 	return (
 		<label>
-			Name: <input ref={ref} />
+			Name: <input ref={inputRef} />
 		</label>
 	);
 }
@@ -331,7 +331,7 @@ function App() {
 
 	return (
 		<div>
-			<MyInput inputRef={inputRef} />
+			<MyInput ref={inputRef} />
 			<button onClick={handleClick}>Нажмите для редактирования</button>
 		</div>
 	);
@@ -509,24 +509,24 @@ const App = (props) => {
 Полный пример использования может выглядеть так:
 
 ```jsx
-const App = props => {
-  const mainId = useId();
-  const inputId = useId();
+const App = (props) => {
+	const mainId = useId();
+	const inputId = useId();
 
-  useLayoutEffect(() => {
-    document.getElementById(inputId).focus()
-  }, [])
+	useLayoutEffect(() => {
+		document.getElementById(inputId).focus();
+	}, []);
 
-  // Отображение элемента input с уникальным ID
-  return (
-    <main id={mainId}>
-      <input id={inputId}>
-    </main>
-  )
+	// Отображение элемента input с уникальным ID
+	return (
+		<main id={mainId}>
+			<input id={inputId} />
+		</main>
+	);
 };
 ```
 
-> Этот хук был представлен в Preact 10.11.0 и требует preact-render-to-string 5.2.4.
+> При рендеринге на сервере убедитесь, что ваша версия `preact-render-to-string` совместима с Preact 11. См. [Совместимость экосистемы](/guide/v11/upgrade-guide#совместимость-экосистемы).
 
 ### useDebugValue
 
@@ -686,7 +686,7 @@ function asyncData(cacheKey) {
 Оборачивает функцию, чтобы обеспечить стабильную ссылку на неё между рендерами, при этом позволяя ей обращаться к актуальным значениям всех используемых ею переменных. Кроме того, такую функцию можно не указывать в массиве зависимостей `useEffect` без ошибок линтера, если вы используете линтер, который проверяет соблюдение правил хуков.
 
 ```jsx
-import { useState } from 'preact/hooks';
+import { useState, useEffect } from 'preact/hooks';
 import { useEffectEvent } from 'preact/compat';
 
 function App() {

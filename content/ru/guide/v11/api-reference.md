@@ -17,7 +17,7 @@ description: Информация обо всех экспортируемых �
 
 Модуль `preact` предоставляет только базовую функциональность, такую как создание элементов VDOM и рендеринг компонентов. Дополнительные утилиты предоставляются через различные подмодули, такие как `preact/hooks`, `preact/compat`, `preact/debug` и т. д.
 
-## Component
+### Component
 
 `Component` — это базовый класс, который можно расширить для создания компонентов Preact с сохранением состояния.
 
@@ -179,7 +179,7 @@ render(
 // <a href="/" target="_blank">главная</a>
 ```
 
-## createContext
+### createContext
 
 См. раздел в [документации по контексту](/guide/v11/context#создание-контекста).
 
@@ -209,7 +209,7 @@ class MyComponent extends Component {
 	// ...
 
 	render() {
-		return <input ref={inputRef} />;
+		return <input ref={this.inputRef} />;
 	}
 }
 ```
@@ -343,8 +343,8 @@ function List(props) {
 
 ```jsx
 function MyComponent(props) {
-	const children = Children.count(props.children);
-	return <div>У меня {children.length} дочерних элементов</div>;
+	const count = Children.count(props.children);
+	return <div>У меня {count} дочерних элементов</div>;
 }
 ```
 
@@ -365,7 +365,7 @@ function List(props) {
 
 #### Children.toArray
 
-`Children.count(children)`
+`Children.toArray(children)`
 
 Преобразует дочерние элементы в плоский массив. Псевдоним для [`toChildArray`](#tochildarray).
 
@@ -428,7 +428,7 @@ const Memoed2 = memo(MyComponent, (prevProps, nextProps) => {
 
 ### forwardRef
 
-В некоторых случаях при написании компонента вы хотите позволить пользователю получить доступ к конкретной ссылке дальше по дереву. С помощью `forwardRef` вы можете, в некотором роде, «передать» свойство `ref`:
+В Preact 11 `ref` передаётся компонентам как любой другой проп, поэтому обычно вы можете [передать его напрямую](/guide/v11/refs#передача-рефов-компонентам). `forwardRef` по-прежнему доступен в `preact/compat` для совместимости с библиотеками, написанными для React:
 
 ```jsx
 import { createRef, render } from 'preact';
@@ -589,6 +589,33 @@ function MyComponent() {
 render(<MyComponent />, document.getElementById('app'));
 ```
 
+### captureOwnerStack
+
+`captureOwnerStack()`
+
+Возвращает стек компонентов, который был захвачен на данный момент. Комбинация [`getCurrentVNode()`](#getcurrentvnode) и [`getOwnerStack()`](#getownerstack).
+
+```jsx
+import { render } from 'preact';
+import { captureOwnerStack } from 'preact/debug';
+
+function MyComponent() {
+	console.log(captureOwnerStack());
+	// Логирует:
+	//
+	// в MyComponent
+	// в App (в /path/to/file.jsx:15)
+
+	return <h1>Привет, мир!</h1>;
+}
+
+function App() {
+	return <MyComponent />;
+}
+
+render(<App />, document.getElementById('app'));
+```
+
 ## preact/devtools
 
 ### addHookName
@@ -602,16 +629,12 @@ import { addHookName } from 'preact/devtools';
 import { useState } from 'preact/hooks';
 
 function useCount(init) {
-  return addHookName(useState(init), 'count');
+	return addHookName(useState(init), 'count');
 }
 
 function App() {
-  const [count, setCount] = useCount(0);
-  return (
-    <button onClick={() => setCount(c => c + 1)}>
-      {count}
-    </button>;
-  );
+	const [count, setCount] = useCount(0);
+	return <button onClick={() => setCount((c) => c + 1)}>{count}</button>;
 }
 ```
 
@@ -636,7 +659,7 @@ jsx('div', { id: 'foo', children: 'Привет!' });
 
 Псевдоним [`jsx`](#jsx), предоставлен для совместимости.
 
-### jsxDev
+### jsxDEV
 
 Псевдоним [`jsx`](#jsx), предоставлен для совместимости.
 
@@ -664,7 +687,7 @@ jsx('div', { id: 'foo', children: 'Привет!' });
 
 ## preact/test-utils
 
-Коллекция утилит для облегчения тестирования компонентов Preact. Обычно они используются библиотеками для тестирования, такими как [`enzyme`](/guide/v10/unit-testing-with-enzyme) или [`@testing-library/preact`](/guide/v11/preact-testing-library), а не напрямую пользователями.
+Коллекция утилит для облегчения тестирования компонентов Preact. Обычно они используются библиотеками для тестирования, такими как [`@testing-library/preact`](/guide/v11/preact-testing-library), а не напрямую пользователями.
 
 ### setupRerender
 

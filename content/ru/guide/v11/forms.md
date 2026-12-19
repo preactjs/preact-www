@@ -232,25 +232,25 @@ render(<MySelect />, document.getElementById('app'));
 
 ```jsx
 // --repl
-import { render } from "preact";
-import { useState } from "preact/hooks";
+import { render } from 'preact';
+import { useState } from 'preact/hooks';
 // --repl-before
 function MySelect() {
-  const [value, setValue] = useState('');
+	const [value, setValue] = useState('');
 
-  return (
-    <div class="form-example">
-      <select onChange={(e) => setValue(e.currentTarget.value)}>
-        <option value="A">A</option>
-        <option value="B">B</option>
-        <option value="C">C</option>
-      </select>
-      <p>Вы выбрали: {value}</p>
-    </form>
-  );
+	return (
+		<div class="form-example">
+			<select onChange={(e) => setValue(e.currentTarget.value)}>
+				<option value="A">A</option>
+				<option value="B">B</option>
+				<option value="C">C</option>
+			</select>
+			<p>Вы выбрали: {value}</p>
+		</div>
+	);
 }
 // --repl-after
-render(<MySelect />, document.getElementById("app"));
+render(<MySelect />, document.getElementById('app'));
 ```
 
 </tab-group>
@@ -381,7 +381,7 @@ import { render, Component, createRef } from 'preact';
 // --repl-before
 class LimitedInput extends Component {
 	state = { value: '' };
-	inputRef = createRef(null);
+	inputRef = createRef();
 
 	onInput = (e) => {
 		if (e.currentTarget.value.length <= 3) {
@@ -423,7 +423,7 @@ import { useState, useRef } from 'preact/hooks';
 // --repl-before
 const LimitedInput = () => {
 	const [value, setValue] = useState('');
-	const inputRef = useRef();
+	const inputRef = useRef(null);
 
 	const onInput = (e) => {
 		if (e.currentTarget.value.length <= 3) {
