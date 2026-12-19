@@ -48,7 +48,7 @@ function App() {
 					<Route path="/profiles" component={Profiles} />
 					<Route path="/profile/:id" component={Profile} />
 					{/* проп `default` указывает на резервный маршрут. Полезно для 404 страниц */}
-					<NotFound default />
+					<Route default component={NotFound} />
 				</Router>
 			</ErrorBoundary>
 		</LocationProvider>
@@ -62,7 +62,7 @@ function App() {
 
 ## Предварительный рендеринг
 
-`prerender()` выполняет рендеринг виртуального DOM в HTML-строку с использованием [`preact-render-to-string`](https://github.com/preactjs/preact-render-to-string). Возвращаемый из `prerender()` Promise разрешается в объект со свойствами `html` и `links[]`. Свойство `html` содержит предварительно отрендеренную статическую HTML-разметку, а `links` представляет собой массив строк URL-адресов (кроме внешних), найденных в ссылках на сгенерированной странице.
+`prerender()` выполняет рендеринг виртуального DOM в HTML-строку с использованием [`preact-render-to-string`](https://github.com/preactjs/preact-render-to-string). Возвращаемый из `prerender()` Promise разрешается в объект со свойствами `html` и `links`. Свойство `html` содержит предварительно отрендеренную статическую HTML-разметку, а `links` представляет собой `Set` строк URL-адресов (кроме внешних), найденных в ссылках на сгенерированной странице.
 
 В первую очередь предназначен для использования с предварительным рендерингом через [`@preact/preset-vite`](https://github.com/preactjs/preset-vite#prerendering-configuration) или другие системы предварительного рендеринга с совместимым API. Для серверного рендеринга другими методами можно напрямую использовать `preact-render-to-string` (в частности, `renderToStringAsync()`).
 
@@ -72,6 +72,7 @@ import {
 	ErrorBoundary,
 	Router,
 	lazy,
+	hydrate,
 	prerender as ssr
 } from 'preact-iso';
 
@@ -121,9 +122,9 @@ function App() {
 		<LocationProvider>
 			<ErrorBoundary>
 				<Router>
-					<Router path="/movies" component={AllMovies} />
+					<Route path="/movies" component={AllMovies} />
 					<Route path="/movies/*" component={Movies} />
-					<NotFound default />
+					<Route default component={NotFound} />
 				</Router>
 			</ErrorBoundary>
 		</LocationProvider>
@@ -402,7 +403,7 @@ hydrate(<App />);
 
 ### prerender()
 
-Выполняет рендеринг дерева Virtual DOM в строку HTML с использованием `preact-render-to-string`. Промис, возвращаемый из `prerender()`, разрешается в объект со свойствами `html` и `links[]`. Свойство `html` содержит предварительно отрендеренную статическую HTML-разметку, а `links` — массив строк URL, не являющихся внешними, найденных в ссылках на сгенерированной странице.
+Выполняет рендеринг дерева Virtual DOM в строку HTML с использованием `preact-render-to-string`. Промис, возвращаемый из `prerender()`, разрешается в объект со свойствами `html` и `links`. Свойство `html` содержит предварительно отрендеренную статическую HTML-разметку, а `links` — `Set` строк URL, не являющихся внешними, найденных в ссылках на сгенерированной странице.
 
 В первую очередь используется в паре с предварительным рендерингом из [`@preact/preset-vite`](https://github.com/preactjs/preset-vite#prerendering-configuration).
 
