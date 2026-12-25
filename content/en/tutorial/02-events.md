@@ -34,7 +34,7 @@ prop with our handler function as its value:
 function clicked() {
   console.log('clicked')
 }
-<button onClick={clicked}>
+<button onClick={clicked}>Click me</button>
 ```
 
 Event handler names are case-sensitive, like all prop names. However, Preact will
