@@ -297,6 +297,11 @@ const companies = [
 		name: 'Growo',
 		href: 'https://usegrowo.com/',
 		logo: 'growo.png'
+	},
+	{
+		name: 'Brigg',
+		href: 'https://brigg.no/',
+		logo: 'brigg.svg'
 	}
 ];
 
