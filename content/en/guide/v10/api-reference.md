@@ -61,16 +61,16 @@ Render a Virtual DOM Element into a parent DOM element `containerNode`. Does not
 ```jsx
 // --repl
 // DOM tree before render:
-// <div id="container"></div>
+// <div id="app"></div>
 
 import { render } from 'preact';
 
 const Foo = () => <div>foo</div>;
 
-render(<Foo />, document.getElementById('container'));
+render(<Foo />, document.getElementById('app'));
 
 // After render:
-// <div id="container">
+// <div id="app">
 //  <div>foo</div>
 // </div>
 ```
@@ -129,7 +129,7 @@ If you've already pre-rendered or server-side-rendered your application to HTML,
 import { hydrate } from 'preact';
 
 const Foo = () => <div>foo</div>;
-hydrate(<Foo />, document.getElementById('container'));
+hydrate(<Foo />, document.getElementById('app'));
 ```
 
 ### h() / createElement()
@@ -258,10 +258,10 @@ render(
 		<div>B</div>
 		<div>C</div>
 	</Fragment>,
-	document.getElementById('container')
+	document.getElementById('app')
 );
 // Renders:
-// <div id="container>
+// <div id="app">
 //   <div>A</div>
 //   <div>B</div>
 //   <div>C</div>
@@ -635,11 +635,7 @@ function useCount(init) {
 
 function App() {
 	const [count, setCount] = useCount(0);
-	return (
-		<button onClick={() => setCount(c => c + 1)}>
-			{count}
-		</button>;
-	);
+	return <button onClick={() => setCount((c) => c + 1)}>{count}</button>;
 }
 ```
 

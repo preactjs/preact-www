@@ -157,7 +157,7 @@ const App = (
 	</ul>
 );
 
-render(App, container);
+render(App, document.getElementById('app'));
 // Renders:
 // <ul>
 //   <li>A</li>
